@@ -1,0 +1,71 @@
+@startuml architecture
+title Library loans: hexagonal architecture
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontColor #c6d0f5
+skinparam ArrowColor #c6d0f5
+skinparam package {
+  BackgroundColor #303446
+  BorderColor #949cbb
+  FontColor #c6d0f5
+}
+skinparam class {
+  BackgroundColor #414559
+  BorderColor #babbf1
+  FontColor #c6d0f5
+  AttributeFontColor #c6d0f5
+  StereotypeFontColor #a5adce
+}
+hide empty members
+
+package "adapter.in.cli" {
+  class LibraryCli
+}
+
+package "application" {
+  package "port.in" {
+    interface BorrowBookUseCase
+    interface ReturnBookUseCase
+  }
+  package "service" {
+    class LoanService
+  }
+  package "port.out" {
+    interface LoanRepository
+  }
+}
+
+package "domain" {
+  class Loan <<record>>
+  class BookId <<record>>
+  class MemberId <<record>>
+  class LibraryException
+}
+
+package "adapter.out.memory" {
+  class InMemoryLoanRepository
+}
+
+class Main <<composition root>>
+
+LibraryCli ..> BorrowBookUseCase
+LibraryCli ..> ReturnBookUseCase
+LoanService ..|> BorrowBookUseCase
+LoanService ..|> ReturnBookUseCase
+LoanService ..> LoanRepository
+LoanService ..> Loan
+InMemoryLoanRepository ..|> LoanRepository
+Loan *-- BookId
+Loan *-- MemberId
+Main ..> LibraryCli : wires
+Main ..> LoanService : wires
+Main ..> InMemoryLoanRepository : wires
+
+note bottom of domain
+  Dependencies point inward:
+  adapter -> application -> domain.
+  The domain depends only on java.*
+end note
+@enduml
