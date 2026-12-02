@@ -23,3 +23,12 @@ The diagram is in @docs/architecture.puml. Dependencies point inward: adapter â†
 ## Commands
 
 - `mvn -q test` runs the tests.
+
+## Definition of done
+
+`./gate.sh` exits 0. It runs, in order: format, tests and architecture rules, PMD, CRAP
+(maximum 8 for each method), mutation testing (100% on `domain` and `application`).
+
+- Fix the cause. Do not change a threshold, a rule, or the gate.
+- `mvn -q -Pgate spotless:apply` fixes the format.
+- The Git `pre-commit` hook runs the same gate. Do not use `--no-verify`.
