@@ -1,0 +1,176 @@
+/* @theme frappe */
+/* Catppuccin Frappé theme for Marp. Palette: https://catppuccin.com/palette (MIT). */
+
+@import 'default';
+
+:root {
+  --rosewater: #f2d5cf;
+  --flamingo: #eebebe;
+  --pink: #f4b8e4;
+  --mauve: #ca9ee6;
+  --red: #e78284;
+  --maroon: #ea999c;
+  --peach: #ef9f76;
+  --yellow: #e5c890;
+  --green: #a6d189;
+  --teal: #81c8be;
+  --sky: #99d1db;
+  --sapphire: #85c1dc;
+  --blue: #8caaee;
+  --lavender: #babbf1;
+  --text: #c6d0f5;
+  --subtext1: #b5bfe2;
+  --subtext0: #a5adce;
+  --overlay2: #949cbb;
+  --overlay1: #838ba7;
+  --overlay0: #737994;
+  --surface2: #626880;
+  --surface1: #51576d;
+  --surface0: #414559;
+  --base: #303446;
+  --mantle: #292c3c;
+  --crust: #232634;
+}
+
+section {
+  background: var(--base);
+  color: var(--text);
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 28px;
+  line-height: 1.45;
+  padding: 56px 72px 64px;
+  place-content: normal;
+  justify-content: flex-start !important;
+}
+
+h1, h2, h3, h4 {
+  color: var(--lavender);
+  border: none;
+  margin: 0 0 0.55em;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 1.55em; color: var(--mauve); }
+h2 { font-size: 1.15em; color: var(--blue); }
+h3 { font-size: 1em; color: var(--teal); }
+
+strong { color: var(--peach); font-weight: 700; }
+em { color: var(--yellow); font-style: italic; }
+a { color: var(--sapphire); text-decoration: underline; }
+ul, ol { padding-left: 1.1em; }
+li { margin: 0.25em 0; }
+li::marker { color: var(--overlay2); }
+hr { border-color: var(--surface1); }
+
+blockquote {
+  border-left: 6px solid var(--mauve);
+  background: var(--mantle);
+  color: var(--subtext1);
+  margin: 0.6em 0;
+  padding: 0.5em 1em;
+  border-radius: 0 8px 8px 0;
+}
+blockquote cite, blockquote small { color: var(--overlay2); font-style: normal; }
+
+code {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  background: var(--surface0);
+  color: var(--green);
+  border-radius: 6px;
+  padding: 0.08em 0.35em;
+  font-size: 0.85em;
+}
+pre {
+  background: var(--mantle);
+  border: 1px solid var(--surface0);
+  border-radius: 10px;
+  padding: 0.8em 1em;
+  font-size: 0.72em;
+  line-height: 1.4;
+}
+pre code { background: transparent; color: var(--text); padding: 0; font-size: 1em; }
+
+/* highlight.js tokens */
+.hljs-comment, .hljs-quote { color: var(--overlay2); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: var(--mauve); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--green); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--peach); }
+.hljs-title, .hljs-section, .hljs-function .hljs-title { color: var(--blue); }
+.hljs-type, .hljs-built_in, .hljs-class .hljs-title { color: var(--yellow); }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable { color: var(--teal); }
+.hljs-meta, .hljs-doctag { color: var(--pink); }
+.hljs-deletion { color: var(--red); }
+.hljs-params, .hljs-punctuation, .hljs-operator { color: var(--text); }
+
+table { border-collapse: collapse; font-size: 0.82em; margin: 0.4em 0; }
+section table tr { background: var(--base) !important; }
+section table tbody tr:nth-child(even) { background: var(--mantle) !important; }
+th, td { border: 1px solid var(--surface1); padding: 0.35em 0.7em; background: transparent; color: var(--text); }
+thead th { background: var(--surface0); color: var(--lavender); }
+
+header, footer { color: var(--overlay1); font-size: 0.5em; }
+section::after { color: var(--overlay1); font-size: 0.5em; }
+
+img { background: transparent; }
+
+/* Title slide: <!-- _class: lead --> */
+section.lead {
+  justify-content: center;
+  background: var(--crust);
+  border-left: 18px solid var(--mauve);
+}
+section.lead h1 { font-size: 2.3em; margin-bottom: 0.15em; }
+section.lead h2 { color: var(--text); font-weight: 400; font-size: 1.25em; }
+section.lead p { color: var(--subtext0); font-size: 0.8em; }
+
+/* Section divider: <!-- _class: divider --> */
+section.divider { justify-content: center; background: var(--mantle); }
+section.divider h1 { font-size: 2em; }
+section.divider p { color: var(--subtext0); }
+
+/* Closing statement: <!-- _class: statement --> */
+section.statement { justify-content: center; text-align: center; }
+section.statement h1 { font-size: 1.9em; color: var(--peach); }
+
+/* Bibliography: <!-- _class: bib --> */
+section.bib { font-size: 18px; line-height: 1.35; }
+section.bib li { margin: 0.12em 0; }
+
+/* Dense slide: <!-- _class: small --> */
+section.small { font-size: 23px; }
+
+/* Two columns: <div class="cols"> <div>..</div> <div>..</div> </div> */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start; }
+.cols.wide-left { grid-template-columns: 3fr 2fr; }
+.cols.wide-right { grid-template-columns: 2fr 3fr; }
+.cols > div > :first-child { margin-top: 0; }
+
+/* Callouts */
+.fail, .fix, .note {
+  border-radius: 8px;
+  padding: 0.45em 0.9em;
+  margin: 0.5em 0;
+  background: var(--mantle);
+  border-left: 6px solid var(--overlay0);
+}
+.fail { border-left-color: var(--red); }
+.fix { border-left-color: var(--green); }
+.note { border-left-color: var(--yellow); }
+
+/* Small source line at the bottom of a slide */
+.src { font-size: 0.55em; color: var(--overlay2); margin-top: auto; }
+.src a { color: var(--overlay2); }
+
+/* Tag for tool specific slides */
+.tag {
+  display: inline-block;
+  background: var(--surface0);
+  color: var(--peach);
+  border-radius: 999px;
+  padding: 0.05em 0.8em;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}

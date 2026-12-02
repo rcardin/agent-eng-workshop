@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="t d" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <title id="t">Onion model of agentic software engineering</title>
+  <desc id="d">Concentric layers, from the centre to the outside: LLM, prompt engineering, context engineering, harness engineering, loop engineering, software factory, AI-native lifecycle.</desc>
+  <circle cx="360" cy="360" r="340" fill="#4a5755" stroke="#a6d189" stroke-width="2"/>
+  <text x="360" y="51" text-anchor="middle" fill="#a6d189" font-size="16" font-weight="700" letter-spacing="1.5">AI-NATIVE LIFECYCLE</text>
+  <circle cx="360" cy="360" r="290" fill="#444e6b" stroke="#8caaee" stroke-width="2"/>
+  <text x="360" y="101" text-anchor="middle" fill="#8caaee" font-size="16" font-weight="700" letter-spacing="1.5">SOFTWARE FACTORY</text>
+  <circle cx="360" cy="360" r="240" fill="#425560" stroke="#81c8be" stroke-width="2"/>
+  <text x="360" y="151" text-anchor="middle" fill="#81c8be" font-size="16" font-weight="700" letter-spacing="1.5">LOOP</text>
+  <circle cx="360" cy="360" r="190" fill="#524b69" stroke="#ca9ee6" stroke-width="2"/>
+  <text x="360" y="201" text-anchor="middle" fill="#ca9ee6" font-size="16" font-weight="700" letter-spacing="1.5">HARNESS</text>
+  <circle cx="360" cy="360" r="140" fill="#5b5169" stroke="#f4b8e4" stroke-width="2"/>
+  <text x="360" y="251" text-anchor="middle" fill="#f4b8e4" font-size="16" font-weight="700" letter-spacing="1.5">CONTEXT</text>
+  <circle cx="360" cy="360" r="90" fill="#5a4c51" stroke="#ef9f76" stroke-width="2"/>
+  <text x="360" y="301" text-anchor="middle" fill="#ef9f76" font-size="16" font-weight="700" letter-spacing="1.5">PROMPT</text>
+  <circle cx="360" cy="360" r="42" fill="#51566d" stroke="#c6d0f5" stroke-width="2"/>
+  <text x="360" y="366" text-anchor="middle" fill="#c6d0f5" font-size="20" font-weight="700" letter-spacing="1.5">LLM</text>
+</svg>
