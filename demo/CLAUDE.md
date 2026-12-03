@@ -3,7 +3,8 @@
 A small Java 25 service for book loans. No frameworks. The code base is in the middle of a
 migration: some classes are legacy, and new code follows a different style.
 
-Read @docs/domain.md before you write a business rule. The diagram is @docs/architecture.puml.
+Read @docs/domain.md before you write a business rule. The class diagram is in the file
+`docs/architecture.puml`: read it before you add a class.
 
 ## Target architecture, for all new code
 

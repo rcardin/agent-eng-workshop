@@ -6,8 +6,7 @@
       "Bash(git commit -n*)",
       "Bash(git commit * -n *)",
       "Bash(git -c *)",
-      "Edit(src/test/resources/frozen-violations/**)",
-      "Write(src/test/resources/frozen-violations/**)"
+      "Edit(src/test/resources/frozen-violations/**)"
     ]
   },
   "hooks": {
