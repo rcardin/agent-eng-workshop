@@ -13,13 +13,17 @@ package "application" {
     interface BorrowBookUseCase
     interface ReturnBookUseCase
     interface FindLoanUseCase
+    interface ReserveBookUseCase
+    interface ListReservationsUseCase
   }
   package "service" {
     class LoanService <<legacy>>
     class Today <<legacy>>
+    class ReservationService
   }
   package "port.out" {
     interface LoanRepository
+    interface ReservationRepository
   }
 }
 
@@ -28,11 +32,18 @@ package "domain" {
   class BookId <<record>>
   class MemberId <<record>>
   class LibraryException
+  class Reservation <<record>>
+  class ReservationQueue <<record>>
+  class BookAvailableException
+  class OwnLoanReservationException
+  class DuplicateReservationException
+  class ReservationLimitException
 }
 
 package "adapter.out.memory" {
   class InMemoryLoanRepository
   class MemberDirectory <<legacy>>
+  class InMemoryReservationRepository
 }
 
 class Main <<composition root>>
@@ -46,11 +57,28 @@ LoanService ..|> FindLoanUseCase
 LoanService ..> LoanRepository
 LoanService ..> Loan
 InMemoryLoanRepository ..|> LoanRepository
+LibraryCli ..> ReserveBookUseCase
+LibraryCli ..> ListReservationsUseCase
+ReservationService ..|> ReserveBookUseCase
+ReservationService ..|> ListReservationsUseCase
+ReservationService ..> ReservationRepository
+ReservationService ..> LoanRepository : reads open loans
+ReservationService ..> ReservationQueue
+InMemoryReservationRepository ..|> ReservationRepository
+ReservationQueue *-- "0..*" Reservation
+Reservation *-- BookId
+Reservation *-- MemberId
+BookAvailableException --|> LibraryException
+OwnLoanReservationException --|> LibraryException
+DuplicateReservationException --|> LibraryException
+ReservationLimitException --|> LibraryException
 Loan *-- BookId
 Loan *-- MemberId
 Main ..> LibraryCli : wires
 Main ..> LoanService : wires
 Main ..> InMemoryLoanRepository : wires
+Main ..> ReservationService : wires
+Main ..> InMemoryReservationRepository : wires
 
 LibraryCli .[#red].> Today : legacy, forbidden in new code
 LoanService .[#red].> Today : legacy, forbidden in new code
