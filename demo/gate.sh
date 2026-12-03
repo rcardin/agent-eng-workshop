@@ -17,6 +17,7 @@ fi
 echo "GATE: FAILED"
 grep -E '^\[ERROR\] +(Tests run:.*Fail|.*(Test|Rule)[.:]|Architecture Violation|.*was violated|.*PMD Failure|Failed to execute goal)|^(Method|Field|Constructor|Class) <.*\.java:[0-9]+\)|^CRAP|^  .*: CRAP|^Fix:|Mutation score of' "$log" \
   | grep -v -E '^\[ERROR\] +[A-Za-z]+Test\.[A-Za-z_]+ Architecture Violation' \
+  | grep -v 'exec-maven-plugin' \
   | sed 's/^\[ERROR\] *//' | awk '!seen[$0]++' | head -40
 if grep -q 'spotless-maven-plugin.*check' "$log"; then
   echo "Fix: the format is wrong. Run: mvn -q -Pgate spotless:apply"
