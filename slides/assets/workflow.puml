@@ -1,0 +1,19 @@
+@startuml workflow
+!include frappe.iuml
+skinparam defaultFontSize 20
+start
+while (Next ticket?) is (yes)
+  :**agent**: implement the ticket, test first;
+  fork
+    :**agent**: review\nagainst the standards;
+  fork again
+    :**agent**: review\nagainst the spec;
+  end fork
+  if (Findings?) then (yes)
+    :**agent**: fix the findings;
+  else (no)
+  endif
+endwhile (no)
+:Open the pull request;
+stop
+@enduml

@@ -1,0 +1,17 @@
+@startuml outer-loop
+!include frappe.iuml
+skinparam defaultFontSize 20
+start
+:**Person**: write the tickets;
+while (Open ticket and budget left?) is (yes)
+  :**Loop**: take one ticket;
+  :**Agent**: new session, new context;
+  if (**Gate**: sensors green?) then (yes)
+    :Commit, close\nthe ticket;
+  else (no)
+    :Write the failure\nin the notes;
+  endif
+endwhile (no)
+:**Person**: review the result;
+stop
+@enduml
