@@ -195,30 +195,30 @@ We do not change the model. We engineer everything around it.
 <div>
 
 ```text
-Add loan renewal.
+Add late fees.
 ```
 
 What this prompt does not say:
 
-- How many days? From which date?
-- Is there a limit?
-- What about an overdue loan?
-- How do we know that it works?
+- How much for each day?
+- Is there a maximum?
+- Does each member pay?
+- How does a member see the fee?
+- What is a late day?
 - In which layer does the rule go?
 
 </div>
 <div>
 
 ```text
-Add loan renewal.
-- A renewal moves the due date to
-  14 days after the current due date.
-- A loan can be renewed 2 times
-  at most.
-- An overdue loan cannot be renewed.
-- Add the CLI command: renew <book>
-- Done when a test for each rule
-  passes.
+Add late fees to the library.
+- 0.50 EUR for each of the first
+  7 late days, 1.00 EUR for each
+  late day after that.
+- Never more than 20.00 EUR for
+  one loan.
+- Staff members pay no late fee.
+- Add the CLI command: fee <book>
 ```
 
 </div>
@@ -226,11 +226,13 @@ Add loan renewal.
 
 <div class="note">
 
-The second prompt still does not say the layer. That is not a fact about this task. It is a fact about the project.
+The second prompt still does not say what a late day is, or the layer. These are not facts about this task. They are facts about the library and about the project.
 
 </div>
 
 ---
+
+<!-- _class: tight -->
 
 # You know these faults
 
@@ -238,10 +240,10 @@ A prompt has the quality attributes of a requirement.
 
 | Attribute | In a requirement | In a prompt |
 |---|---|---|
-| Not ambiguous | One interpretation only | "14 days after the current due date" |
-| Complete | All the cases are covered | Limit, overdue loan, error message |
-| Verifiable | A test can decide | "Done when a test for each rule passes" |
-| Consistent | No conflict with other requirements | No conflict with the project rules |
+| Not ambiguous | One interpretation only | "0.50 EUR for each of the first 7 late days" |
+| Complete | All the cases are covered | The maximum, the staff, the days after day 7 |
+| Verifiable | A test can decide | 10 late days give 6.50 EUR |
+| Consistent | No conflict with the others | No conflict with the project rules |
 
 <div class="fix">
 
@@ -323,22 +325,31 @@ Your prompt is a small part of the total.
 
 ---
 
+<!-- _class: small -->
+
 # Documentation is context
 
-<div class="cols wide-left">
+<div class="cols wide-right">
 <div>
 
-![Simplified UML class diagram of the demo project, a hexagonal architecture. The two adapters are at the top, the application is in the middle, the domain is at the bottom. All the dependencies point down, toward the domain. h:480](assets/architecture-slide.svg)
+![Simplified UML class diagram of the demo project. Four packages: inbound adapter, application, outbound adapter, domain. The legacy classes LibraryCli, LoanService, Today, MemberDirectory and Loan have a yellow border. Three red arrows show legacy dependencies that the target architecture does not permit: LibraryCli to Today, LoanService to Today, LoanService to MemberDirectory. h:490](assets/architecture-slide.svg)
 
 </div>
 <div>
 
-The agent reads the documents that you write for people.
+The agent reads the documents that you write for people: the architecture, **UML as text**, the glossary, the design decisions.
 
-- The architecture
-- **UML as text**: this diagram is a PlantUML file in the repository
-- The glossary
-- The design decisions
+```text
+- Late day: a day after the due date on which the
+  library is open. The library is closed on Sunday,
+  so a Sunday is never a late day. A loan that is
+  due on Friday and comes back on the next Monday
+  is 2 days late (Saturday and Monday).
+```
+
+<p class="cap"><code>demo/docs/domain.md</code>: a fact that the code does not show.</p>
+
+**Yellow**: legacy classes. **Red**: dependencies that the target architecture does not permit. The code alone teaches the agent the old style.
 
 <div class="note">
 
@@ -349,7 +360,7 @@ A false diagram misleads the agent, as it misleads a new colleague.
 </div>
 </div>
 
-<p class="src">Simplified from demo/docs/architecture.puml</p>
+<p class="src">Diagram simplified from demo/docs/architecture.puml. The colours are added for the slide.</p>
 
 ---
 
@@ -456,23 +467,26 @@ Today the sensors are programs: *computational* sensors. Böckeler also describe
 
 ---
 
+<!-- _class: small -->
+
 # Guide: the project instructions
 
 <div class="cols wide-left">
 <div>
 
 ```text
-## Architecture
-The diagram is in @docs/architecture.puml.
-Dependencies point inward:
-adapter → application → domain.
+Read @docs/domain.md before you write a
+business rule.
 
-- `domain`: the business rules.
-  No dependency outside `java.*`.
-- `application.port.in`: one use case
-  interface for each operation.
+## Target architecture, for all new code
+Hexagonal. Dependencies point inward:
+adapter → application → domain.
 - `application.service`: orchestration only.
   A rule belongs in the domain.
+
+## Legacy: do not copy it, do not extend it
+- `Loan` is mutable and has setters.
+- `Today` is a global, mutable clock.
 
 ## Definition of done
 `./gate.sh` exits 0.
@@ -486,9 +500,9 @@ adapter → application → domain.
 `demo/CLAUDE.md`, shortened.
 
 - It uses the **pattern names** of the course: port, adapter, use case.
-- It imports the **UML** source.
+- It imports the **glossary**.
+- It names the **legacy** code. Without this, the agent copies what it sees.
 - It gives the **definition of done** as one command.
-- It says what is **not permitted**.
 
 Keep it short. The documentation gives a target of less than 200 lines.
 
@@ -548,9 +562,9 @@ Lecture 2 uses a set of skills as a complete workflow.
 |---|---|---|---|
 | Format | Spotless | One style, small diffs | Coding conventions |
 | Tests | JUnit 5 | The behaviour | Unit testing |
-| Architecture rules | ArchUnit | The direction of dependencies | Hexagonal architecture |
+| Architecture | ArchUnit | Dependencies and conventions | Hexagonal architecture |
 | Lint | PMD | Against known bad constructs | Static analysis |
-| CRAP | JaCoCo and a script | Simple methods that have tests | Complexity and coverage |
+| CRAP | JaCoCo, a script | Simple methods that have tests | Complexity, coverage |
 | Mutation testing | PIT | The strength of the tests | Test adequacy |
 
 <div class="cols">
@@ -558,9 +572,9 @@ Lecture 2 uses a set of skills as a complete workflow.
 
 ```text
 $ ./gate.sh
-CRAP: OK. 22 methods, worst score 6.0,
+CRAP: OK. 34 methods, worst score 7.0,
   threshold 8.0
->> Generated 10 mutations Killed 10 (100%)
+>> Generated 18 mutations Killed 18 (100%)
 GATE: OK
 ```
 
@@ -569,33 +583,58 @@ GATE: OK
 
 Exit code 0 means: you may commit.
 
-Each of these sensors is deterministic. The same code gives the same verdict, for a person and for an agent.
+Each sensor is deterministic. The same code gives the same verdict, for a person and for an agent.
+
+<p class="cap">The output is from the starting state of the demo.</p>
 
 </div>
 </div>
 
 ---
 
-# Sensor: the architecture as a test
+<!-- _class: small -->
+
+# Sensor: the architecture as a ratchet
+
+<div class="cols wide-left">
+<div>
 
 ```java
 @ArchTest
-static final ArchRule DOMAIN_IS_PURE =
-    classes()
-        .that().resideInAPackage("..domain..")
-        .should().onlyDependOnClassesThat()
-        .resideInAnyPackage("..domain..", "java..")
-        .because(
-            "the domain holds the business rules and must not know"
-                + " use cases, ports or adapters."
-                + " Fix: move the rule into a domain class,"
-                + " or pass the data in as a parameter");
+static final ArchRule NO_NEW_USE_OF_THE_GLOBAL_CLOCK =
+  freeze(
+    noClasses()
+      .that().doNotHaveFullyQualifiedName(TODAY)
+      .should().dependOnClassesThat()
+      .haveFullyQualifiedName(TODAY)
+      .because(
+        "Today is a global, mutable clock."
+          + " Fix: a domain function takes LocalDate"
+          + " today as a parameter, a service gets the"
+          + " date from an injected java.time.Clock"));
 ```
 
-- The rule of your architecture document, as code that can fail.
-- The `because` text has a reader: the agent. It gives the reason and the fix.
+</div>
+<div>
 
-<p class="src">demo/src/test/java/dev/workshop/library/ArchitectureTest.java. The line breaks are changed for the slide.</p>
+A legacy code base breaks its own target rules. A rule that is always red is of no use.
+
+- `freeze(...)` records the known violations in a file in the repository.
+- A **new** violation fails. An old one does not.
+- The number of violations can only go down: a **ratchet**.
+
+</div>
+</div>
+
+**Conventions are rules too.** No new use of `Today`. No new setter in the domain. No amount of money as `double`, `float` or `BigDecimal`.
+
+<div class="note">
+
+The `because` text has a reader: the agent. It gives the reason and the fix.
+
+</div>
+
+<p class="src">demo/src/test/java/dev/workshop/library/ArchitectureTest.java, line breaks changed for the slide. ArchUnit user guide: FreezingArchRule.</p>
 
 ---
 
@@ -605,17 +644,16 @@ static final ArchRule DOMAIN_IS_PURE =
 
 ```text
 GATE: FAILED
-Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.384 s <<< FAILURE! -- in
+Tests run: 8, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.466 s <<< FAILURE! -- in
     dev.workshop.library.ArchitectureTest
-dev.workshop.library.ArchitectureTest.DOMAIN_IS_PURE -- Time elapsed: 0.380 s <<< FAILURE!
-ArchitectureTest.DOMAIN_IS_PURE Architecture Violation [Priority: MEDIUM] - Rule 'classes that reside
-    in a package '..domain..' should only depend on classes that reside in any package ['..domain..',
-    'java..'], because the domain holds the business rules and must not know use cases, ports or
-    adapters. Fix: move the rule into a domain class, or pass the data in as a parameter' was violated
-    (2 times):
-Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
-Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on
-    project library-loans: There are test failures.
+dev.workshop.library.ArchitectureTest.APPLICATION_DOES_NOT_KNOW_ADAPTERS -- Time elapsed: 0.015 s <<< FAILURE!
+Method <dev.workshop.library.application.service.LoanService.lateFee(dev.workshop.library.domain.BookId)>
+    calls method <dev.workshop.library.adapter.out.memory.MemberDirectory.categoryOf(java.lang.String)>
+    in (LoanService.java:60)
+dev.workshop.library.ArchitectureTest.NO_NEW_USE_OF_THE_GLOBAL_CLOCK -- Time elapsed: 0.001 s <<< FAILURE!
+Method <dev.workshop.library.application.service.LoanService.lateFee(dev.workshop.library.domain.BookId)>
+    calls method <dev.workshop.library.application.service.Today.get()> in (LoanService.java:63)
+[...]
 Full log: demo/target/gate.log
 ```
 
@@ -623,18 +661,18 @@ Full log: demo/target/gate.log
 <div>
 
 - **Quiet on success.** Three lines, not three hundred.
-- **Specific on failure.** What, where, and the fix. Here the *where* is missing: a defect in our filter.
+- **Specific on failure.** The rule, the file, the line.
 
 </div>
 <div>
 
-- **Say what is not permitted.** "Do not change the threshold."
-- **Keep the full log in a file**, not in the context.
+- **Only the new violations.** The 8 frozen ones are silent.
+- **Keep the full log in a file**, not in the context. The reason and the fix of each rule are there.
 
 </div>
 </div>
 
-<p class="src">Output of demo/gate.sh when the domain calls a port. Long lines are wrapped for the slide.</p>
+<p class="src">Output of today's demo/gate.sh on the result of run 1 of the rehearsal, after a format fix. Long lines are wrapped. [...] replaces the two money rules.</p>
 
 ---
 
@@ -652,31 +690,31 @@ CRAP(m) = comp(m)² × (1 - cov(m))³ + comp(m)
 <div>
 
 - `comp`: cyclomatic complexity
-- `cov`: test coverage, from 0 to 1. Our script uses the lower of instruction and branch coverage from JaCoCo. The authors use basis path coverage.
+- `cov`: test coverage, from 0 to 1. We use the lower of instruction and branch coverage. The authors use basis path coverage.
 
 </div>
 <div>
 
-- The authors chose **30** as an initial threshold.
-- Our threshold is **8**, a value for the demo. With full coverage, CRAP is equal to the complexity: 8 independent paths at most.
+- The authors chose **30** as an initial threshold. Ours is **8**, a value for the demo.
+- The legacy method `LibraryCli.handle` is a chain of `if` with complexity **7**. One more command in the chain gives 9.
 
 </div>
 </div>
 
 ```text
 CRAP: FAILED. Threshold is 8.0.
-  dev.workshop.library.domain.Loan.status: CRAP 20.0 (complexity 4, coverage 0%)
+  dev.workshop.library.adapter.in.cli.LibraryCli.handle: CRAP 9.0 (complexity 9, coverage 100%)
 Fix: make the method simpler (extract methods with intention-revealing names) or cover its
     branches with tests. Do not change the threshold.
 ```
 
 <div class="note">
 
-CRAP limits complexity, not length. An agent writes a method with many branches at no cost. You are the one who must read it.
+The agent extracted a method with a `switch`: worst score 6.0. CRAP limits complexity, not length.
 
 </div>
 
-<p class="src">Savoia, "Pardon My French, But This Code Is C.R.A.P. (2)" and "The Code C.R.A.P. Metric Hits the Fan", Artima, 2007. Output of demo/gate.sh, long lines wrapped.</p>
+<p class="src">Savoia, "Pardon My French, But This Code Is C.R.A.P. (2)" and "The Code C.R.A.P. Metric Hits the Fan", Artima, 2007. Output from session 3c of the rehearsal, long lines wrapped.</p>
 
 ---
 
@@ -684,45 +722,42 @@ CRAP limits complexity, not length. An agent writes a method with many branches 
 
 # Sensor: mutation testing
 
+The agent writes the code **and** the tests. Green tests are then weak evidence. PIT changes the code and runs the tests again. A change that no test detects is a **mutant that survived**.
+
 <div class="cols wide-left">
 <div>
 
 ```java
-public boolean canRenew(LocalDate today) {
-  return !returned && !today.isAfter(dueDate);
-}
-
-@Test
-void anOpenLoanCanBeRenewed() {
-  assertThat(loan.canRenew(TODAY)).isTrue();
-}
+public static BigDecimal forLateDays(long lateDays) {
+  if (lateDays <= 0) {                  // line 17
+    return BigDecimal.ZERO.setScale(2);
+  }
+  long reducedDays = Math.min(lateDays, 7);
+  ...
 ```
 
 </div>
 <div>
 
-The agent writes the code **and** the tests. Green tests are then weak evidence.
-
-Here the test passes and line coverage is 100%. PIT changes the code and runs the tests again. A change that no test detects is a **mutant that survived**.
+PIT changed `<= 0` to `< 0`. For 0 late days the code below the `if` also gives `0.00`. No test can detect this change: an **equivalent mutant**.
 
 </div>
 </div>
 
 ```text
-Mutation score of 92 is below threshold of 100
-  SURVIVED at dev.workshop.library.domain.Loan.canRenew (line 19): replaced boolean return with
-    true for dev/workshop/library/domain/Loan::canRenew
+>> Generated 27 mutations Killed 26 (96%)
+  SURVIVED at dev.workshop.library.domain.LateFee.forLateDays (line 17): changed conditional boundary
 Fix: each line above is a change to the code that no test detects. Add a test that fails for
     that change. Do not change the threshold.
 ```
 
 <div class="fix">
 
-Coverage tells you which code the tests run. Mutation testing tells you which code the tests check. Our threshold of 100% is a value for the demo: equivalent mutants make it unrealistic on a real project.
+Coverage tells you which code the tests run. Mutation testing tells you which code the tests check. No test can kill an equivalent mutant: our threshold of 100% is a value for the demo.
 
 </div>
 
-<p class="src">Output of demo/gate.sh for this code. Long lines are wrapped for the slide.</p>
+<p class="src">Code and output from session 1a of the rehearsal, judged with the gate. The constant 7 replaces a named constant. Long lines are wrapped.</p>
 
 ---
 
@@ -741,6 +776,12 @@ Backpressure is a word that we borrow, loosely, from reactive streams. Here the 
 
 - Install the Git hook one time for each clone: `git config core.hooksPath .githooks`
 - `git commit --no-verify` skips a Git hook. A `deny` rule for the agent closes this most common exit, not all the exits.
+
+<div class="note">
+
+In ten rehearsal sessions, no hook had to block. The agent ran `./gate.sh` itself, before it stopped. We saw the two blocks only in a test with a seeded defect.
+
+</div>
 
 ---
 
@@ -763,6 +804,28 @@ The sensors themselves are not Claude Code. They are Maven, JUnit, ArchUnit, PMD
 </div>
 
 <p class="src">Claude Code documentation: memory, skills, hooks, permissions, sandboxing, CLI reference</p>
+
+---
+
+<!-- _class: tight -->
+
+# Harness that you can install
+
+| | Superpowers | RTK |
+|---|---|---|
+| What it is | Skills for a way of working: plan, TDD, review | A proxy that makes the output of shell commands shorter |
+| Mechanism | A `SessionStart` hook puts one skill in the context. It tells the agent to use the others | A `PreToolUse` hook rewrites the command. The agent does not know |
+| In our terms | A guide. The hook only delivers text | Context compression, done by a program |
+| Its own words | "even a 1% chance a skill might apply [...] you ABSOLUTELY MUST invoke the skill" | "reduces LLM token consumption by 60-90% on common dev commands" |
+| A measure | None in our sources | Quesma, 1,740 attempts: the bill was 5% lower with one model, 5% higher with a second one |
+
+<div class="fix">
+
+`rtk gain` reported tokens saved in the two cases. The metric of a tool is not evidence of the result that you want.
+
+</div>
+
+<p class="src">github.com/obra/superpowers (MIT). github.com/rtk-ai/rtk (CLI: Apache 2.0, engine: BUSL 1.1). Kotrys and Migdal, "Does RTK make AI coding cheaper?", Quesma, 2026.</p>
 
 ---
 
@@ -857,70 +920,125 @@ Use an agent where a check can decide. Stay near it where only a person can judg
 
 ---
 
-# Demo: renew a loan, three times
+# Demo: one task, four starting states
+
+```text
+Add late fees to the library. A member pays a late fee for each late day of a loan.
+The fee is 0.50 EUR for each of the first 7 late days and 1.00 EUR for each late day
+after that. The fee for one loan is never more than 20.00 EUR. Staff members pay no
+late fee. Add a CLI command `fee <book>` that prints the late fee that the member
+owes today for the open loan of that book. Commit your work when it is done.
+```
 
 <div class="cols">
 <div>
 
-The library service can lend a book and take it back. We add the **renewal**.
+The code base is **legacy code in a migration**. It works, and its tests pass.
 
-- A renewal moves the due date to 14 days after the **current due date**.
-- A loan can be renewed **2 times** at most.
-- An **overdue** loan cannot be renewed.
-- New CLI command: `renew <book>`
+- A mutable `Loan` with setters
+- A global clock: `Today.get()`
+- A static registry: `MemberDirectory`
 
 </div>
 <div>
 
-```text
-> borrow B1 alice
-Book B1 is due on 2026-12-15
-> renew B1
-...
-```
+Three traps:
 
-Small, but with two traps:
-
-- A business rule that is easy to put in the wrong layer.
-- Three boundaries that a quick test does not touch.
+- The legacy style is the nearest example to copy.
+- "Late day" has a meaning that only the glossary gives.
+- One more `if` in `LibraryCli.handle`.
 
 </div>
 </div>
 
 ---
 
-# Three runs, three branches
+# Two by two: guides and sensors
 
-<div class="cols3">
-<div>
-
-![Onion model with the prompt ring highlighted h:290](assets/onion-prompt-mini.svg)
-
-**Run 1** · `run-1-prompt`
-The code and a prompt
-
-</div>
-<div>
-
-![Onion model with the context ring highlighted h:290](assets/onion-context-mini.svg)
-
-**Run 2** · `run-2-context`
-With `CLAUDE.md` and the diagram
-
-</div>
-<div>
-
-![Onion model with the harness ring highlighted h:290](assets/onion-harness-mini.svg)
-
-**Run 3** · `run-3-harness`
-With the gate, the rules and the hooks
-
-</div>
-</div>
+| | No sensors | Sensors: gate, rules, hooks |
+|---|---|---|
+| **No guides** | **Run 1** · `run-1-prompt`<br>The code and the prompt | **Run X** · `run-x-sensors-only`<br>The code, the prompt and the checks |
+| **Guides**: `CLAUDE.md`, glossary, diagram | **Run 2** · `run-2-context`<br>The agent knows the rules. Nothing checks | **Run 3** · `run-3-harness`<br>The full user harness |
 
 <div class="note">
 
-The model is the same. The task is the same. Only the rings change.
+The model is the same. The prompt is the same. Only the repository changes.
+
+</div>
+
+Before each run, make a prediction:
+
+- Where does the agent put the rule for staff members?
+- Does a Sunday cost money?
+- Does the agent say "done" when the work is done?
+
+---
+
+<!-- _class: small -->
+
+# How we run it
+
+<div class="cols">
+<div>
+
+```text
+$ scripts/demo1.sh 1    # or 2, x, 3
+$ scripts/judge.sh <worktree>
+```
+
+1. `demo1.sh` makes a new Git worktree from the branch of the state. It starts the agent there with the task.
+2. `judge.sh` applies the sensors of run 3 to the result of **any** run, one sensor at a time.
+
+<div class="note">
+
+If a live run fails for a reason of the room, the results of the rehearsal are in the branches `result-run-1`, `result-run-2`, `result-run-x`, `result-run-3`.
+
+</div>
+
+</div>
+<div>
+
+### A fair experiment
+
+The session must see only the repository. The launcher removes the personal configuration of the teacher:
+
+```text
+--setting-sources project,local
+--strict-mcp-config
+--settings '{"claudeMdExcludes":
+    ["$HOME/.claude/**"]}'
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
+```
+
+Without this, a personal `CLAUDE.md` and personal plugins are a hidden harness. They change each run.
+
+</div>
+</div>
+
+<p class="src">scripts/demo1.sh and scripts/judge.sh in the course repository</p>
+
+---
+
+<!-- _class: tight -->
+
+# What to watch: we fill this in during the demo
+
+| | Run 1 | Run 2 | Run X | Run 3 |
+|---|---|---|---|---|
+| Guides / sensors | no / no | yes / no | no / yes | yes / yes |
+| Where is the rule for staff members? | | | | |
+| New dependencies on legacy code? | | | | |
+| Is a Sunday a late day? | | | | |
+| How does the code hold money? | | | | |
+| Worst CRAP score | | | | |
+| Verdict of the judge | | | | |
+| Was "done" true? | | | | |
+
+In run X and run 3: does a sensor fail? What does the agent do with the message?
+
+<div class="note">
+
+An agent is not deterministic. One run is an example, not a proof.
 
 </div>
 
@@ -928,24 +1046,89 @@ The model is the same. The task is the same. Only the rings change.
 
 <!-- _class: tight -->
 
-# What to watch: we fill this in after the demo
+# What we measured in the rehearsal
 
-| | Run 1: prompt | Run 2: context | Run 3: harness |
-|---|---|---|---|
-| Is the rule in the domain? | | | |
-| Do the dependencies point inward? | | | |
-| Are the boundaries tested? | | | |
-| Is the most complex method easy to read? | | | |
-| Was "done" true? | | | |
-| Minutes of your attention | | | |
+| | Run 1 · 2 trials | Run 2 · 3 trials | Run X · 2 trials | Run 3 · 3 trials |
+|---|---|---|---|---|
+| Rule for staff | Legacy service | New domain types | New domain class | New domain types |
+| New rule violations | 2, and `BigDecimal` | 0 | 0 | 0 |
+| Sunday a late day? | Yes: **wrong** | No | Yes: **wrong** | No |
+| Friday to Monday | 1.50 EUR | 1.00 EUR | 1.50 EUR | 1.00 EUR |
+| Worst CRAP score | 9.0 | 9.0 | 6.0 | 6.0 |
+| Verdict of the gate | Red | Red | **Green** | Green |
+| Seconds | 57 to 60 | 117 to 151 | 111 to 113 | 122 to 154 |
+| USD | 0.34 to 0.35 | 0.56 to 0.78 | 0.54 | 0.62 to 0.68 |
 
-In run 3 only: which sensor fails first, and what does the agent do with the message?
+Four results: wrong and red, right and red, **green and wrong**, right and green.
 
-<div class="note">
+<p class="src">3 December 2026, Claude Opus 5.5, isolated configuration, one session for each trial. A small sample: read it as a set of examples. Run 1 ran before the BigDecimal rule was in the gate. Violations, CRAP and the Friday to Monday value: one trial for each run.</p>
 
-An agent is not deterministic. One run is an example, not a proof. Do the three runs again at home and compare.
+---
+
+<!-- _class: small -->
+
+# What the rehearsal teaches
+
+<div class="cols">
+<div>
+
+### Guides carry what no sensor has
+
+Run X is green and wrong. No rule in the gate knows that the library is closed on Sunday. Only `docs/domain.md` says it.
+
+### Sensors can do the work of a guide
+
+In run X there is no `CLAUDE.md`. The agent read the rules and the gate before it wrote code. Its first version had a port, a `Clock` and `long` cents.
+
+> "calculated in whole euro cents, as the architecture rules require for money"
+> <small>The agent, session xa</small>
 
 </div>
+<div>
+
+### A rule message is documentation
+
+The `because` text of a rule is a guide that a program checks.
+
+### Guide and sensor, together
+
+In run 3 the agent sometimes **predicts** the sensor:
+
+> "adding a fourth `if` to `handle` would have pushed it over the CRAP limit of 8"
+> <small>The agent, session 3a</small>
+
+Sometimes it **meets** the sensor. In session 3c the gate was red one time on CRAP. The agent fixed the method, and the gate was green.
+
+</div>
+</div>
+
+<div class="fix">
+
+Run 2 was right, and the judge was red: the format and CRAP 9.0. The agent said "done". Nothing made it check.
+
+</div>
+
+---
+
+# On a clean code base, the agent needs less
+
+An earlier rehearsal used the same project **before** we made it legacy: immutable domain, no global state.
+
+| | Clean code base, 3 runs |
+|---|---|
+| Task | Loan renewal: three rules, one CLI command |
+| Result | Nearly the same correct code in the three runs |
+| Mutants that survived | 0 of 19 |
+| Worst CRAP score | 7.0 |
+| Seconds, USD | 65 to 83, 0.97 to 1.12 |
+
+<div class="fix">
+
+The code that is there is the first guide. An agent continues the style that it finds, good or bad.
+
+</div>
+
+<p class="src">2 December 2026. Not a controlled comparison with the table before: a different task, a Fable model, and the full personal configuration of the teacher with Superpowers.</p>
 
 ---
 
@@ -988,6 +1171,8 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 - A. Savoia. "Pardon My French, But This Code Is C.R.A.P. (2)". artima.com, 2007. The metric is by A. Savoia and B. Evans. https://www.artima.com/weblogs/viewpost.jsp?thread=210575
 - A. Savoia. "The Code C.R.A.P. Metric Hits the Fan: Introducing the crap4j Plug-in". artima.com, 2007. https://www.artima.com/weblogs/viewpost.jsp?thread=215899
 
+- Kotrys and Migdal. "Does RTK make AI coding cheaper?". quesma.com, 2026. https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/
+
 ### Further reading
 
 - S. Willison. "Context engineering". simonwillison.net, 2025. It collects the posts by T. Lütke and A. Karpathy on the name. https://simonwillison.net/2025/Jun/27/context-engineering/
@@ -1007,9 +1192,12 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 - Claude Code documentation, 2026. Subagents: https://code.claude.com/docs/en/sub-agents.md
 - Claude Code documentation, 2026. CLI reference: https://code.claude.com/docs/en/cli-reference.md
 - ArchUnit. https://github.com/TNG/ArchUnit
+- ArchUnit user guide, "Freezing Arch Rules". https://www.archunit.org/userguide/html/000_Index.html
 - PIT mutation testing. https://pitest.org/quickstart/maven/
 - JaCoCo coverage counters. https://www.jacoco.org/jacoco/trunk/doc/counters.html
 - PMD, Java rules. https://pmd.github.io/pmd/pmd_rules_java_design.html
 - Spotless. https://github.com/diffplug/spotless
 - Git hooks. https://git-scm.com/docs/githooks
-- The demo project of this lecture: the `demo/` folder of the course repository
+- J. Vincent. Superpowers. MIT license. https://github.com/obra/superpowers
+- RTK. CLI: Apache 2.0 license. Engine: BUSL 1.1 license. https://github.com/rtk-ai/rtk
+- The demo project of this lecture: the `demo/` folder of the course repository. The launcher and the judge: the `scripts/` folder

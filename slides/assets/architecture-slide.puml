@@ -1,33 +1,39 @@
 @startuml architecture-slide
 !include frappe.iuml
 skinparam defaultFontSize 20
-skinparam nodesep 40
-skinparam ranksep 46
+skinparam nodesep 30
+skinparam ranksep 44
 hide empty members
 hide circle
+hide stereotype
+skinparam class {
+  BorderColor<<legacy>> #e5c890
+  FontColor<<legacy>> #e5c890
+}
 
 package "adapter.in.cli" as AIN {
-  class LibraryCli
-}
-package "adapter.out.memory" as AOUT {
-  class InMemoryLoanRepository
+  class LibraryCli <<legacy>>
 }
 package "application" as APP {
-  interface BorrowBookUseCase <<port.in>>
-  interface ReturnBookUseCase <<port.in>>
-  interface LoanRepository <<port.out>>
-  class LoanService <<service>>
+  interface "use cases" as UC
+  interface LoanRepository
+  class LoanService <<legacy>>
+  class Today <<legacy>>
+}
+package "adapter.out.memory" as AOUT {
+  class "InMemory\nLoanRepository" as Repo
+  class MemberDirectory <<legacy>>
 }
 package "domain" as DOM {
-  class Loan <<record>>
+  class Loan <<legacy>>
 }
 
-LibraryCli ..> BorrowBookUseCase
-LibraryCli ..> ReturnBookUseCase
-InMemoryLoanRepository ..|> LoanRepository
-BorrowBookUseCase <|.. LoanService
-ReturnBookUseCase <|.. LoanService
-LoanRepository <.. LoanService
+LibraryCli ..> UC
+UC <|.. LoanService
+LoanService ..> LoanRepository
+LoanRepository <|.. Repo
 LoanService ..> Loan
-LoanRepository ..> Loan
+LibraryCli -[#e78284,dashed,thickness=3]-> Today
+LoanService -[#e78284,dashed,thickness=3]> Today
+LoanService -[#e78284,dashed,thickness=3]-> MemberDirectory
 @enduml
