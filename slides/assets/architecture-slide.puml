@@ -1,0 +1,33 @@
+@startuml architecture-slide
+!include frappe.iuml
+skinparam defaultFontSize 20
+skinparam nodesep 40
+skinparam ranksep 46
+hide empty members
+hide circle
+
+package "adapter.in.cli" as AIN {
+  class LibraryCli
+}
+package "adapter.out.memory" as AOUT {
+  class InMemoryLoanRepository
+}
+package "application" as APP {
+  interface BorrowBookUseCase <<port.in>>
+  interface ReturnBookUseCase <<port.in>>
+  interface LoanRepository <<port.out>>
+  class LoanService <<service>>
+}
+package "domain" as DOM {
+  class Loan <<record>>
+}
+
+LibraryCli ..> BorrowBookUseCase
+LibraryCli ..> ReturnBookUseCase
+InMemoryLoanRepository ..|> LoanRepository
+BorrowBookUseCase <|.. LoanService
+ReturnBookUseCase <|.. LoanService
+LoanRepository <.. LoanService
+LoanService ..> Loan
+LoanRepository ..> Loan
+@enduml

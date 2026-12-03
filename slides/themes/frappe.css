@@ -158,7 +158,7 @@ section.small { font-size: 23px; }
 .note { border-left-color: var(--yellow); }
 
 /* Small source line at the bottom of a slide */
-.src { font-size: 0.55em; color: var(--overlay2); margin-top: auto; }
+.src { font-size: 0.55em; color: var(--overlay2); position: absolute; left: 72px; right: 110px; bottom: 26px; margin: 0; }
 .src a { color: var(--overlay2); }
 
 /* Tag for tool specific slides */
@@ -174,3 +174,37 @@ section.small { font-size: 23px; }
   text-transform: uppercase;
   vertical-align: middle;
 }
+
+/* Terminal output that must wrap: <!-- _class: out --> */
+section.out pre { font-size: 18px; }
+
+/* Slide with a large table: <!-- _class: tight --> */
+section.tight { font-size: 24px; }
+section.tight table { font-size: 0.9em; }
+
+/* Sizes that do not change with the slide class: titles and code stay readable */
+section h1 { font-size: 43px; }
+section.lead h1 { font-size: 64px; }
+section.divider h1 { font-size: 56px; }
+section.statement h1 { font-size: 53px; }
+section pre { font-size: 20px; }
+section.out pre { font-size: 18px; }
+
+/* Tables use the full width */
+section table { width: 100%; display: table; }
+
+/* A line that names a file or a command under a code block */
+.cap { font-size: 0.8em; color: var(--subtext0); margin-top: 0.3em; }
+
+/* Empty cells of a table to fill in class */
+td.blank { min-width: 7em; }
+
+.fail > :first-child, .fix > :first-child, .note > :first-child { margin-top: 0; }
+.fail > :last-child, .fix > :last-child, .note > :last-child { margin-bottom: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+/* Three columns, centred: <div class="cols3"> */
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2em; text-align: center; }
+.cols3 p { margin: 0.2em 0; }
+
+section.lead, section.divider, section.statement { align-content: center; }

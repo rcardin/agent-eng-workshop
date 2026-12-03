@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="t d" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
   <title id="t">Onion model with the factory layer highlighted</title>
-  <desc id="d">Concentric layers, from the centre to the outside: LLM, prompt engineering, context engineering, harness engineering, loop engineering, software factory, AI-native lifecycle.</desc>
+  <desc id="d">Concentric layers, from the centre to the outside: LLM, prompt engineering, context engineering, harness engineering, loop engineering, software factory, AI native lifecycle.</desc>
   <circle cx="360" cy="360" r="340" fill="#373d4a" stroke="#657b64" stroke-width="2"/>
-  <text x="360" y="51" text-anchor="middle" fill="#77926e" font-size="16" font-weight="700" letter-spacing="1.5">AI-NATIVE LIFECYCLE</text>
+  <text x="360" y="51" text-anchor="middle" fill="#77926e" font-size="16" font-weight="700" letter-spacing="1.5">AI NATIVE LIFECYCLE</text>
   <circle cx="360" cy="360" r="290" fill="#8caaee" stroke="#8caaee" stroke-width="2"/>
-  <text x="360" y="101" text-anchor="middle" fill="#232634" font-size="16" font-weight="700" letter-spacing="1.5">SOFTWARE FACTORY</text>
+  <text x="360" y="101" text-anchor="middle" fill="#232634" font-size="20" font-weight="700" letter-spacing="1.5">SOFTWARE FACTORY</text>
   <circle cx="360" cy="360" r="240" fill="#353d4d" stroke="#54777c" stroke-width="2"/>
   <text x="360" y="151" text-anchor="middle" fill="#618d8e" font-size="16" font-weight="700" letter-spacing="1.5">LOOP</text>
   <circle cx="360" cy="360" r="190" fill="#393a50" stroke="#75648e" stroke-width="2"/>

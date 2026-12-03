@@ -1,0 +1,20 @@
+@startuml agent-loop
+!include frappe.iuml
+skinparam defaultFontSize 20
+skinparam swimlaneTitleFontSize 20
+|Person|
+start
+:State the goal;
+|Harness|
+repeat
+  :Build the context;
+  |Model|
+  :Choose the next step;
+  |Environment|
+  backward :Run the tool;
+  |Harness|
+repeat while (Tool call?) is (yes) not (no)
+|Person|
+:Read the answer;
+stop
+@enduml

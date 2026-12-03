@@ -1,0 +1,51 @@
+' Catppuccin Frappé colours for PlantUML. Include with: !include frappe.iuml
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 15
+skinparam defaultFontColor #c6d0f5
+skinparam ArrowColor #c6d0f5
+skinparam ArrowFontColor #a5adce
+skinparam ArrowThickness 1.4
+skinparam roundCorner 12
+skinparam titleFontColor #babbf1
+skinparam activity {
+  BackgroundColor #414559
+  BorderColor #babbf1
+  FontColor #c6d0f5
+  DiamondBackgroundColor #303446
+  DiamondBorderColor #e5c890
+  DiamondFontColor #e5c890
+  StartColor #a6d189
+  EndColor #e78284
+  BarColor #babbf1
+}
+skinparam swimlane {
+  BorderColor #626880
+  BorderThickness 1
+  TitleFontColor #babbf1
+  TitleFontSize 16
+  TitleFontStyle bold
+}
+skinparam note {
+  BackgroundColor #292c3c
+  BorderColor #e5c890
+  FontColor #c6d0f5
+}
+skinparam package {
+  BackgroundColor #303446
+  BorderColor #949cbb
+  FontColor #babbf1
+}
+skinparam class {
+  BackgroundColor #414559
+  BorderColor #babbf1
+  FontColor #c6d0f5
+  AttributeFontColor #c6d0f5
+  StereotypeFontColor #a5adce
+}
+skinparam rectangle {
+  BackgroundColor #414559
+  BorderColor #babbf1
+  FontColor #c6d0f5
+}

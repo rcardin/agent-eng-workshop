@@ -1,0 +1,23 @@
+@startuml guides-sensors
+!include frappe.iuml
+skinparam defaultFontSize 20
+skinparam swimlaneTitleFontSize 20
+|Person|
+|Sensors|
+|Agent|
+|Person|
+start
+:Write the guides;
+|Agent|
+repeat
+  :Change the code;
+  |Sensors|
+  :Check the result;
+  |Agent|
+  backward :Read the failure;
+  |Sensors|
+repeat while (Pass?) is (no) not (yes)
+|Person|
+:Review the rest;
+stop
+@enduml
