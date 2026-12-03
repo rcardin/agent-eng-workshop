@@ -150,6 +150,33 @@ class LibraryCliTest {
     assertThat(reserved).isEmpty();
   }
 
+  @Test
+  void reservationsShowTheNextHolderAfterAnUnclaimedHoldExpires() {
+    InMemoryReservationRepository reservations = new InMemoryReservationRepository();
+    on(LocalDate.of(2030, 3, 4), reservations).handle("borrow B1 alice");
+    on(LocalDate.of(2030, 3, 4), reservations).handle("reserve B1 bob");
+    on(LocalDate.of(2030, 3, 4), reservations).handle("reserve B1 carol");
+    on(LocalDate.of(2030, 3, 8), reservations).handle("return B1");
+
+    assertThat(on(LocalDate.of(2030, 3, 12), reservations).handle("reservations B1"))
+        .isEqualTo("1. bob (held until 2030-03-12)\n2. carol");
+    assertThat(on(LocalDate.of(2030, 3, 13), reservations).handle("reservations B1"))
+        .isEqualTo("1. carol (held until 2030-03-15)");
+  }
+
+  /** A CLI wired to real services that read this day from their clock. */
+  private LibraryCli on(LocalDate day, InMemoryReservationRepository reservations) {
+    Today.fix(day);
+    ReservationService reservationService =
+        new ReservationService(
+            reservations,
+            loans,
+            Clock.fixed(day.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC));
+    LoanService loanService = new LoanService(loans, reservationService);
+    return new LibraryCli(
+        loanService, loanService, loanService, reservationService, reservationService);
+  }
+
   private static Reservation reservation(String book, String member) {
     return new Reservation(new BookId(book), new MemberId(member), LocalDate.of(2030, 3, 4));
   }

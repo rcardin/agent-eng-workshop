@@ -75,8 +75,7 @@ public record ReservationQueue(
     if (!reservations.getFirst().memberId().equals(memberId)) {
       throw new BookReservedException(bookId);
     }
-    return new ReservationQueue(
-        bookId, reservations.subList(1, reservations.size()), Optional.empty());
+    return withoutFirst();
   }
 
   /**
@@ -97,9 +96,13 @@ public record ReservationQueue(
   }
 
   private ReservationQueue passHold() {
+    return withoutFirst().startHold(heldUntil().orElseThrow());
+  }
+
+  /** The queue without its first reservation, and not held. */
+  private ReservationQueue withoutFirst() {
     return new ReservationQueue(
-            bookId, reservations.subList(1, reservations.size()), Optional.empty())
-        .startHold(heldUntil().orElseThrow());
+        bookId, reservations.subList(1, reservations.size()), Optional.empty());
   }
 
   /** The last day of the current hold, empty if the book is not held. */
