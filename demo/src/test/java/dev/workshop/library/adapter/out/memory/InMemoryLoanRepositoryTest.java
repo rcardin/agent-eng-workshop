@@ -4,35 +4,35 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.Loan;
-import dev.workshop.library.domain.MemberId;
-import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 class InMemoryLoanRepositoryTest {
 
   private static final BookId BOOK = new BookId("B1");
-  private static final Loan LOAN =
-      Loan.start(BOOK, new MemberId("alice"), LocalDate.of(2026, 12, 1));
 
   private final InMemoryLoanRepository loans = new InMemoryLoanRepository();
 
   @Test
-  void anUnknownBookHasNoOpenLoan() {
+  void testFind() {
+    assertThat(loans.findOpenByBook(BOOK)).isEmpty();
+
+    Loan loan = new Loan();
+    loan.setBookId(BOOK);
+    loans.save(loan);
+    assertThat(loans.findOpenByBook(BOOK)).containsSame(loan);
+
+    loan.setReturned(true);
     assertThat(loans.findOpenByBook(BOOK)).isEmpty();
   }
 
   @Test
-  void aSavedLoanIsFoundByItsBook() {
-    loans.save(LOAN);
+  void testMemberDirectory() {
+    MemberDirectory.register("bob", "STAFF");
 
-    assertThat(loans.findOpenByBook(BOOK)).contains(LOAN);
-  }
+    assertThat(MemberDirectory.categoryOf("bob")).isEqualTo("STAFF");
+    assertThat(MemberDirectory.categoryOf("alice")).isEqualTo("STUDENT");
 
-  @Test
-  void aReturnedLoanIsNotOpen() {
-    loans.save(LOAN);
-    loans.save(LOAN.markReturned());
-
-    assertThat(loans.findOpenByBook(BOOK)).isEmpty();
+    MemberDirectory.clear();
+    assertThat(MemberDirectory.categoryOf("bob")).isEqualTo("STUDENT");
   }
 }

@@ -1,28 +1,47 @@
 # Library loans
 
-A small Java 25 service for book loans. Hexagonal architecture, no frameworks.
+A small Java 25 service for book loans. No frameworks. The code base is in the middle of a
+migration: some classes are legacy, and new code follows a different style.
 
-## Architecture
+Read @docs/domain.md before you write a business rule. The diagram is @docs/architecture.puml.
 
-The diagram is in @docs/architecture.puml. Dependencies point inward: adapter → application → domain.
+## Target architecture, for all new code
 
-- `domain`: the business rules. Immutable records. No dependency outside `java.*`.
+Hexagonal. Dependencies point inward: adapter → application → domain.
+
+- `domain`: the business rules. Immutable records and enums, pure functions. No dependency
+  outside `java.*`. No setters.
 - `application.port.in`: one use case interface for each operation.
-- `application.port.out`: what the application needs from the outside world.
+- `application.port.out`: what the application needs from the outside world. When a rule needs
+  data from outside, add a port here and implement it in an adapter.
 - `application.service`: orchestration only. A rule belongs in the domain.
 - `adapter.in.cli`, `adapter.out.memory`: adapters translate, they do not decide.
 - `Main`: the only class that wires adapters.
 
-## Conventions
+## Legacy: do not copy it, do not extend it
 
+- `Loan` is mutable and has setters.
+- `LoanService.borrow` holds business rules and calls the static `MemberDirectory`.
+- `LibraryCli.status` computes late days in the adapter.
+- `Today` is a global, mutable clock.
+
+A feature task does not refactor legacy code. It adds new code in the target style and changes
+legacy code only where it must connect to it.
+
+## Conventions for new code
+
+- Dates: a domain function takes `LocalDate today` as a parameter. A service gets the date from
+  an injected `java.time.Clock`. No new use of `Today`.
+- Money: a `long` number of euro cents. Never `double` or `float`.
 - A rule violation throws a subclass of `LibraryException` with a message for the user.
-- Time comes from the injected `Clock`. Do not call `LocalDate.now()` without it.
 - Tests use JUnit 5 and AssertJ. A test name states the rule, for example
-  `aLoanIsNotOverdueOnItsDueDate`. Test through the public API and test the boundaries.
+  `aSundayIsNotALateDay`. For each limit in a rule, test the value on the limit and the value
+  next to it.
 
 ## Commands
 
 - `mvn -q test` runs the tests.
+- `./gate.sh` runs the quality gate.
 
 ## Definition of done
 
@@ -30,5 +49,7 @@ The diagram is in @docs/architecture.puml. Dependencies point inward: adapter �
 (maximum 8 for each method), mutation testing (100% on `domain` and `application`).
 
 - Fix the cause. Do not change a threshold, a rule, or the gate.
+- Legacy violations of the architecture rules are frozen in
+  `src/test/resources/frozen-violations`. Do not edit that folder. A new violation fails.
 - `mvn -q -Pgate spotless:apply` fixes the format.
 - The Git `pre-commit` hook runs the same gate. Do not use `--no-verify`.

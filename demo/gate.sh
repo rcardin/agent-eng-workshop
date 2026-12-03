@@ -15,8 +15,11 @@ if mvn -B -Pgate verify "$@" >"$log" 2>&1; then
 fi
 
 echo "GATE: FAILED"
-grep -E '^\[ERROR\] +(Tests run|.*(Test|Rule)[.:]|Architecture Violation|Rule |.*was violated|.*PMD Failure|Failed to execute goal)|^CRAP|^  .*: CRAP|^Fix:|Run .mvn spotless:apply.|Mutation score of' "$log" \
+grep -E '^\[ERROR\] +(Tests run:.*Fail|.*(Test|Rule)[.:]|Architecture Violation|.*was violated|.*PMD Failure|Failed to execute goal)|^(Method|Field|Constructor|Class) <.*\.java:[0-9]+\)|^CRAP|^  .*: CRAP|^Fix:|Mutation score of' "$log" \
   | sed 's/^\[ERROR\] *//' | awk '!seen[$0]++' | head -40
+if grep -q 'spotless-maven-plugin.*check' "$log"; then
+  echo "Fix: the format is wrong. Run: mvn -q -Pgate spotless:apply"
+fi
 if grep -q 'Mutation score of' "$log" && [ -f target/pit-reports/mutations.xml ]; then
   java scripts/Survivors.java target/pit-reports/mutations.xml
 fi

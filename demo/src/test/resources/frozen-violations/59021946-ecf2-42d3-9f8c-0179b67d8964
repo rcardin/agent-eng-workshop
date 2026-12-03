@@ -1,0 +1,2 @@
+Method <dev.workshop.library.adapter.in.cli.LibraryCli.status(java.lang.String)> calls method <dev.workshop.library.application.service.Today.get()> in (LibraryCli.java:56)
+Method <dev.workshop.library.application.service.LoanService.borrow(dev.workshop.library.domain.BookId, dev.workshop.library.domain.MemberId)> calls method <dev.workshop.library.application.service.Today.get()> in (LoanService.java:35)

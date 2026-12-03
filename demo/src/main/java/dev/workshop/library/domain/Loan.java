@@ -2,20 +2,42 @@ package dev.workshop.library.domain;
 
 import java.time.LocalDate;
 
-/** A book on loan to a member. Immutable: each change returns a new loan. */
-public record Loan(BookId bookId, MemberId memberId, LocalDate dueDate, boolean returned) {
+public class Loan {
 
-  public static final int LOAN_DAYS = 14;
+  private BookId bookId;
+  private MemberId memberId;
+  private LocalDate dueDate;
+  private boolean returned;
 
-  public static Loan start(BookId bookId, MemberId memberId, LocalDate today) {
-    return new Loan(bookId, memberId, today.plusDays(LOAN_DAYS), false);
+  public BookId getBookId() {
+    return bookId;
   }
 
-  public Loan markReturned() {
-    return new Loan(bookId, memberId, dueDate, true);
+  public void setBookId(BookId bookId) {
+    this.bookId = bookId;
   }
 
-  public boolean isOverdue(LocalDate today) {
-    return !returned && today.isAfter(dueDate);
+  public MemberId getMemberId() {
+    return memberId;
+  }
+
+  public void setMemberId(MemberId memberId) {
+    this.memberId = memberId;
+  }
+
+  public LocalDate getDueDate() {
+    return dueDate;
+  }
+
+  public void setDueDate(LocalDate dueDate) {
+    this.dueDate = dueDate;
+  }
+
+  public boolean isReturned() {
+    return returned;
+  }
+
+  public void setReturned(boolean returned) {
+    this.returned = returned;
   }
 }
