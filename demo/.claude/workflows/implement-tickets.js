@@ -57,6 +57,7 @@ const queue = await agent(
 const open = new Map(queue.tickets.filter((t) => !t.committed).map((t) => [t.number, t]))
 const done = queue.tickets.filter((t) => t.committed).map((t) => t.number)
 const before = done.length
+let stopped = false
 const MAX_TICKETS = 6
 
 while (open.size > 0 && done.length - before < MAX_TICKETS) {
@@ -86,6 +87,7 @@ while (open.size > 0 && done.length - before < MAX_TICKETS) {
 
   if (!work || !work.committed || !gate || !gate.green) {
     log(`Stop at #${next.number}: the gate is red or nothing was committed. A person must look.`)
+    stopped = true
     break
   }
   log(`#${next.number} done: ${work.summary}`)
@@ -93,7 +95,8 @@ while (open.size > 0 && done.length - before < MAX_TICKETS) {
   done.push(next.number)
 }
 
-if (done.length === 0) return { done, pullRequest: null }
+// No pull request from a red branch: the commit of the failed ticket can be on it.
+if (stopped || done.length === 0) return { done, left: [...open.keys()], pullRequest: null }
 
 phase('Pull request')
 const pr = await agent(
