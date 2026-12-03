@@ -62,6 +62,8 @@ the worktrees in a sibling folder, `../<repository>-runs`.
 
 ## Licenses and credits
 
+- Code, scripts and the demo project: MIT License, see `LICENSE`.
+- Slides: CC BY 4.0, see `slides/LICENSE.md`.
 - The skills in `demo/.claude/skills/` on the branch `demo-2-start` are copied without changes
   from [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, copyright Matt Pocock.
 - The slide theme uses the [Catppuccin](https://catppuccin.com) Frappé palette, MIT License.
