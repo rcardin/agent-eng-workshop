@@ -2,15 +2,16 @@
 !include frappe.iuml
 skinparam defaultFontSize 20
 start
-:**agent**: read the queue\n(tickets, blockers, commits);
-while (Ticket with no commit\nand no open blocker?) is (yes)
+:**agent**: read the queue (tickets, blockers, commits);
+while (Ticket with no commit and no open\nblocker, and fewer than 6 done?) is (yes)
   :**agent**: implement the ticket\n(new context, test first, commit);
-  :**agent**: run the gate,\nchange no file;
-  if (Commit and green gate?) then (no)
+  :**agent**: run the gate, change no file;
+  if (Commit and green gate?) then (no: a **person** must look,\nno pull request)
     stop
   else (yes)
   endif
 endwhile (no)
+-> [one ticket or more is done];
 :**agent**: open the pull request\nfor the review of a **person**;
 stop
 @enduml

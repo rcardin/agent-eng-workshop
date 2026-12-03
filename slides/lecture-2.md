@@ -150,16 +150,16 @@ This loop has no stop condition and no limit of cost. Read it as an idea, not as
 | **A stop condition** | No task left, or the budget is used | The loop runs and spends with no end |
 | **State outside the context** | Tickets, notes and Git hold the progress | The next turn starts from zero |
 
-> "The agent forgets, the repo doesnt."
+> "The agent forgets, the repo doesnt [sic]."
 > <small>Addy Osmani, "Loop Engineering", 2026</small>
 
 <div class="fix">
 
-A loop does not make the agent better. It repeats the harness that you have. A loop around a weak harness makes errors faster.
+A loop does not make the agent better. It repeats the harness that you have. Run X of demo 1 was **green and wrong**: in a loop, no person sees that result before the next task starts on it. Give the loop tasks that a check can decide, and set a limit of cost.
 
 </div>
 
-<p class="src">The five parts are our grouping, from Huntley 2025, Osmani 2026 and Macedo 2026 (arXiv 2607.00038).</p>
+<p class="src">The five parts are our grouping, from Huntley 2025, Osmani 2026 and Macedo 2026 (arXiv 2607.00038). Osmani on cost: "you absolutely have to be careful about token costs".</p>
 
 ---
 
@@ -191,122 +191,53 @@ The person is at the two ends: the tickets before, the review after.
 
 ---
 
-<!-- _class: small -->
-
-# The loop runs while you do not watch
-
-<div class="cols">
-<div>
-
-### What changes
-
-- No person reads each step. The **sensors** are the only check in the loop.
-- The agent that writes must not be the agent that judges. Use a second session, with a new context, as the reviewer.
-- A wrong ticket makes wrong code, many times.
-
-### What it costs
-
-- Each turn uses tokens. Set a maximum number of turns.
-- The loop writes faster than you read. Your review time is the limit.
-
-</div>
-<div>
-
-> "its still early, I'm skeptical and you absolutely have to be careful about token costs"
-> <small>Addy Osmani, "Loop Engineering", 2026</small>
-
-<div class="fail">
-
-Run X of demo 1 was **green and wrong**. In a loop, no person sees that result before the next task starts on it.
-
-</div>
-<div class="fix">
-
-Give the loop tasks that a check can decide. Keep the others for a session with a person.
-
-</div>
-
-</div>
-</div>
-
-<p class="src">Maker and checker: Osmani 2026. The limit of review: Osmani, "Software Factories, Light and Dark", 2026.</p>
-
----
-
-<!-- _class: small -->
+<!-- _class: out -->
 
 # From a loop to a graph <span class="tag">Claude Code</span>
 
-<div class="cols wide-left">
-<div>
-
 ```js
-const queue = await agent('List the open issues with the label ' +
-  '`ready-for-agent` [...] say if the branch has a commit for it',
-  { phase: 'Queue', schema: TICKETS })
-const open = new Map(queue.tickets.filter((t) => !t.committed)
-                                  .map((t) => [t.number, t]))
-while (open.size > 0 && /* at most 6 tickets */) {
-  const next = [...open.values()]
-    .sort((a, b) => a.number - b.number)
+const queue = await agent(
+  'List the open GitHub issues of this repository that have the label `ready-for-agent`. [...] ' +
+  'For each ticket say if the current branch already has a commit for it [...]', { schema: TICKETS })
+const open = new Map(queue.tickets.filter((t) => !t.committed).map((t) => [t.number, t]))
+const done = queue.tickets.filter((t) => t.committed).map((t) => t.number)
+while (open.size > 0 && done.length - before < MAX_TICKETS) {          // MAX_TICKETS = 6
+  const next = [...open.values()].sort((a, b) => a.number - b.number)
     .find((t) => t.blockedBy.every((b) => !open.has(b)))
   if (!next) break
-  const work = await agent(`Implement GitHub issue #${next.number}
-    [...] follow .claude/skills/implement/SKILL.md [...]`,
-    { phase: 'Implement', schema: WORK })
-  const gate = await agent('Run `./gate.sh` in the `demo` folder. ' +
-    'Do not change any file. [...]', { phase: 'Gate', schema: GATE })
-  if (!work.committed || !gate.green) break  // a person must look
-  open.delete(next.number)
+  const work = await agent(`Implement GitHub issue #${next.number} [...] on the current branch. ` +
+    'Read the file `.claude/skills/implement/SKILL.md` and follow it. [...]', { schema: WORK })
+  const gate = await agent(
+    'Run `./gate.sh` in the `demo` folder. Do not change any file. [...]', { schema: GATE })
+  if (!work.committed || !gate.green) { stopped = true; break }        // a person must look
+  open.delete(next.number); done.push(next.number)
 }
-await agent('Push the current branch [...] open a pull request ' +
-  '[...] Do not merge', { phase: 'Pull request', schema: PR })
+if (stopped || done.length === 0) return { done, pullRequest: null }   // no pull request from red
+await agent('Push the current branch to `origin` and open a pull request to `main` [...] ' +
+  'Do not merge the pull request: a person reviews it.', { schema: PR })
 ```
 
-<p class="cap">The script of demo 2, shortened: <code>[...]</code> marks a cut.</p>
-
-</div>
-<div>
-
-- A **workflow** is a script. Plain JavaScript.
-- `agent()` starts one agent with its own context.
-- A **schema** makes the answer of an agent a typed value.
-- `parallel()` and `pipeline()` run agents at the same time. This script does not use them.
-- `phase()` gives names to the steps.
-
-<div class="note">
-
-The control flow is **code**. The order of the tickets and the stop condition are JavaScript. The model decides only inside each step.
-
-</div>
-
-</div>
-</div>
+<p class="src">The workflow script of demo 2, shortened. <code>[...]</code> marks a cut in a string. Labels, phases, log lines and null checks are left out, and some lines are joined.</p>
 
 ---
 
+<!-- _class: small -->
+
 # The graph, in UML
 
-<div class="cols">
+<div class="cols wide-right">
 <div>
 
-Patterns that you know:
-
-- **Pipes and Filters.** Each agent works on the output of the step before it: the commits in the repository.
-- **Mediator.** The script is the only part that knows all the agents. The agents do not talk to each other.
-
-<div class="note">
-
-One difference. A filter is deterministic. An agent is not. Thus each step needs its own check.
-
-</div>
-
-Many graphs at the same time: a factory.
+- `agent()` starts one agent with its own context. A **schema** makes its answer a typed value.
+- `parallel()` and `pipeline()` run agents at the same time. This script does not use them.
+- The script is an **orchestrator**, close to **Mediator**: only the script knows all the agents. One difference: the agents never call the script.
+- It looks like a pipeline, but the data goes through the repository.
+- The loop and the stop condition are **code**. The data of the queue comes from an agent, with a schema.
 
 </div>
 <div>
 
-![UML activity diagram of the workflow. One agent reads the queue. While there is a ticket with no commit and no open blocker: one agent implements the ticket in a new context, then a second agent runs the gate and changes no file. If there is no commit or the gate is red, the workflow stops. At the end one agent opens the pull request for the review of a person. h:520](assets/workflow.svg)
+![UML activity diagram of the workflow. One agent reads the queue. While there is a ticket with no commit and no open blocker, and fewer than 6 tickets are done: one agent implements the ticket in a new context, then a second agent runs the gate and changes no file. If there is no commit or the gate is red, the workflow stops with no pull request and a person must look. When the loop ends and one ticket or more is done, one agent opens the pull request for the review of a person. h:545](assets/workflow.svg)
 
 </div>
 </div>
@@ -366,36 +297,11 @@ Many graphs at the same time: a factory.
 | Where the person works | Before the loop: product, design, architecture. And at the gate | On the specs and on the checks |
 | What you risk | Review becomes the bottleneck | Nobody understands the software |
 
-> A dark software factory: "code ships that no human has read, verified only by other machines."
+> A dark software factory: "code ships that no human has read, verified only by other machines." [...] "But if people stop reading, they'll stop understanding your software."
 
-> "But if people stop reading, they'll stop understanding your software."
+Dan Shapiro counts levels 0 to 5, as for cars. Level 5 is the dark factory: "a black box that turns specs into software". He says that "almost everyone tops out" at level 3, where "Your life is diffs".
 
-<p class="src">Addy Osmani, "Software Factories, Light and Dark", 20 July 2026. The table is our summary. Osmani names the risk of the dark factory "comprehension debt".</p>
-
----
-
-<!-- _class: tight -->
-
-# Five levels of automation
-
-Dan Shapiro uses the levels of driving automation as a model.
-
-| Level | Shapiro's image | Your role |
-|---|---|---|
-| 0 | Your parents' Volvo | You write each character |
-| 1 | Lane keeping and cruise control | You give small, separate tasks to the AI |
-| 2 | Autopilot on the highway | You pair with the AI. "You are not done" |
-| 3 | A Waymo with a safety driver | A manager. "Your life is diffs" |
-| 4 | A robotaxi | You write specs, you review plans, you check the tests |
-| 5 | The dark factory | "a black box that turns specs into software" |
-
-<div class="note">
-
-Shapiro: "almost everyone tops out" at level 3. At level 5 he knows "a handful of people", in teams of fewer than five persons.
-
-</div>
-
-<p class="src">Dan Shapiro, "The Five Levels: from Spicy Autocomplete to the Dark Factory", 23 January 2026. Column 3 is our summary, with his words in quotation marks.</p>
+<p class="src">Addy Osmani, "Software Factories, Light and Dark", 20 July 2026. The table is our summary. Osmani names the risk of the dark factory "comprehension debt". Dan Shapiro, "The Five Levels", 23 January 2026.</p>
 
 ---
 
@@ -412,7 +318,7 @@ Shapiro: "almost everyone tops out" at level 3. At level 5 he knows "a handful o
 
 How they replace the review:
 
-- **Scenarios** in place of tests: end to end user stories, kept outside the code base, so that the agent cannot rewrite them.
+- **Scenarios** in place of tests: end to end user stories, often kept outside the code base, so that the agent cannot rewrite them.
 - **Digital twins**: clones of the external services, to run very many scenarios.
 - A score, "satisfaction", in place of pass or fail.
 
@@ -438,6 +344,8 @@ Most teams are far from level 5. For this course, the target is a **light** fact
 
 ---
 
+<!-- _class: small -->
+
 # The AI native lifecycle
 
 <div class="cols wide-left">
@@ -456,6 +364,12 @@ Most teams are far from level 5. For this course, the target is a **light** fact
 
 The outer ring is not a tool. It is a **process**, with a **person** at its gates.
 
+<div class="note">
+
+One proposal: **AI-DLC** (AWS, 2025). The AI proposes and the team decides, in three phases: inception, construction, operations. Is it the same thing as a factory? No. The factory is the **machine**. The lifecycle is the **process** that says what the machine builds and who accepts it.
+
+</div>
+
 </div>
 <div>
 
@@ -464,45 +378,7 @@ The outer ring is not a tool. It is a **process**, with a **person** at its gate
 </div>
 </div>
 
----
-
-<!-- _class: small -->
-
-# One proposal: AI-DLC
-
-<div class="cols">
-<div>
-
-AWS, 2025: the **AI-Driven Development Life Cycle**.
-
-> "an AI-Centric transformative approach to software development"
-> <small>Raja SP, AWS, 2025</small>
-
-| Phase | What occurs |
-|---|---|
-| **Inception** | The AI turns an intent into requirements and units of work. The team validates them together |
-| **Construction** | The AI proposes design, code and tests. The team decides |
-| **Operations** | The AI manages infrastructure as code and deployments. The team oversees |
-
-</div>
-<div>
-
-### What is new, what is not
-
-- The **AI proposes**, the **team decides**. The direction of the conversation changes.
-- A "bolt" replaces the sprint. It has a length of hours or days.
-- Requirements, design, construction, operation: you know these phases.
-
-<div class="note">
-
-Is a software factory the same thing as AI-DLC? No. The factory is the **machine**. The lifecycle is the **process** that says what the machine builds and who accepts it.
-
-</div>
-
-</div>
-</div>
-
-<p class="src">Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS, 23 July 2025. The descriptions of the phases are our summary.</p>
+<p class="src">Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS, 31 July 2025. The summary of the phases is ours.</p>
 
 ---
 
@@ -515,7 +391,7 @@ A **specification** is the first artifact. The code comes from it.
 <div class="cols">
 <div>
 
-### GitHub Spec Kit
+### GitHub Spec Kit: five commands
 
 ```text
 /speckit-constitution
@@ -554,67 +430,26 @@ queue of that book
 </div>
 </div>
 
-<p class="src">github.com/github/spec-kit, README and spec-driven.md. kiro.dev/docs/specs. The agent writes these files from a short prompt. The person reviews them.</p>
+<p class="src">github.com/github/spec-kit. kiro.dev/docs/specs/feature-specs. The agent drafts the files and can ask you to clarify. You review them.</p>
 
 ---
 
 <!-- _class: tight -->
 
-# Three levels of "spec driven"
+# Three levels of "spec driven", and a debate
 
-Birgitta Böckeler compared the tools and found three different ideas with one name.
-
-| Level | Her definition | After the task |
+| Level | Böckeler's definition | After the task |
 |---|---|---|
 | **Spec first** | "A well thought-out spec is written first, and then used in the AI-assisted development workflow for the task at hand." | The spec can go |
 | **Spec anchored** | "The spec is kept even after the task is complete, to continue using it for evolution and maintenance" | The spec stays, with the code |
-| **Spec as source** | "only the spec is edited by the human, the human never touches the code." | The code is generated output |
+| **Spec as source** | "only the spec is edited by the human, the human never touches the code." | The code is generated output, as in Model Driven Development |
 
-<div class="note">
+**Critique.** François Zaninotto: "a step in the wrong direction". One example with Spec Kit gave 8 files and about 1,300 lines of text. Böckeler: "I'd rather review code than all these markdown files."
+**Defence.** Marc Brooker (AWS): it is not waterfall, because "the specification is the thing being iterated on, rather than the implementation."
 
-You know the third idea: Model Driven Development. Böckeler says that spec as source "might end up with the downsides of both MDD and LLMs".
+The two sides agree on one point: the cost is the **text that a person must read**.
 
-</div>
-
-<p class="src">Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025.</p>
-
----
-
-<!-- _class: small -->
-
-# Is it waterfall again?
-
-<div class="cols">
-<div>
-
-### The critique
-
-François Zaninotto: spec driven development is "a step in the wrong direction".
-
-- One example with Spec Kit gave 8 files and about 1,300 lines of text.
-- "Developers spend most of their time reading long Markdown files"
-
-Böckeler, on a small bug: "like using a sledgehammer to crack a nut". And: "I'd rather review code than all these markdown files."
-
-</div>
-<div>
-
-### The defence
-
-Marc Brooker (AWS): it is not waterfall, because
-
-> "the specification is the thing being iterated on, rather than the implementation."
-
-<div class="note">
-
-The two sides agree on one point. The cost is the **text that a person must read**. They do not agree on which text is better to read: the spec or the code.
-
-</div>
-
-</div>
-</div>
-
-<p class="src">Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", Marmelab, 2025. Brooker, "Spec Driven Development isn't Waterfall", 2026. Böckeler 2025.</p>
+<p class="src">Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", 2025. Brooker, "Spec Driven Development isn't Waterfall", 2026.</p>
 
 ---
 
@@ -658,7 +493,7 @@ Matt Pocock publishes his way of working as a set of small **skills**.
 
 - Lecture 1: the model fills each gap with a probable answer. Grilling makes the gaps **questions**.
 - Each question comes with a recommended answer. You decide fast.
-- The spec is short, because it only records decisions that you made.
+- The spec records your decisions. In our rehearsal: 108 lines. Shorter than 1,300, but not short.
 
 ### The slice
 
@@ -673,7 +508,7 @@ This is requirements elicitation. The agent is the analyst. You are the stakehol
 </div>
 </div>
 
-<p class="src">github.com/mattpocock/skills, files grilling/SKILL.md and to-tickets/SKILL.md, read on 2 December 2026.</p>
+<p class="src">mattpocock/skills: skills/productivity/grilling and skills/engineering/to-tickets, 2 December 2026.</p>
 
 ---
 
@@ -683,38 +518,19 @@ This is requirements elicitation. The agent is the analyst. You are the stakehol
 
 | | Spec driven tools | Grilling workflow |
 |---|---|---|
-| Who asks the questions | You write a short prompt. The agent expands it | The agent asks. You answer |
-| What you review | Long documents: requirements, design, tasks | Your own decisions, then the code |
-| Life of the spec | Kept and updated (the aim) | Closed with the issue. Code, tests and glossary stay |
-| Who owns the process | The tool | You: small skills that you can change |
-| Main risk | You approve text that you did not read | The decisions stay only in your head |
+| Who asks first | The agent drafts, then asks you to clarify | The agent asks first, then drafts |
+| What you review | 8 files and 1,300 lines in one public example | 1 spec of 108 lines and 4 tickets in our rehearsal |
+| Life of the spec | Kept and updated in some tools, not in all | The spec issue stays in the tracker. Code, tests and glossary carry the result |
+| Who owns the process | Pocock's claim: the tool. Spec Kit says that you can customize the process | You: small skills that you can change |
+| Main risk | You approve text that you did not read | You say yes to a recommendation too fast |
 
 <div class="note">
 
-The two ways write a spec. They differ in who asks, what stays, and how much you must read.
+The two ways write a spec. They differ in who asks first and in how much you must read. **We measured only the right column.**
 
 </div>
 
-<p class="src">Our comparison, from the sources of the four slides before this one. "Who owns the process": the README of mattpocock/skills, quoted two slides before.</p>
-
----
-
-# You know this work
-
-| Course topic | Where it is in the lifecycle |
-|---|---|
-| Requirements elicitation | The grilling session. The questions find the gaps |
-| Use cases and scenarios | The acceptance criteria of a spec. The scenarios of StrongDM |
-| UML | A shared model that the person and the agent can read |
-| Iterative development | Thin vertical slices, one ticket for each context |
-| Verification | The gate in each loop |
-| Validation | The person at the outer gate |
-
-<div class="fix">
-
-The agents take the construction. The work that stays with you is the work of the first and of the last phase: to decide what to build, and to accept it.
-
-</div>
+<p class="src">Our comparison. Left column: Böckeler 2025, Zaninotto 2025, the README files of Spec Kit and of mattpocock/skills. Right column: our rehearsal of 3 December 2026.</p>
 
 ---
 
@@ -742,10 +558,10 @@ The library of demo 1, in the state of run 3: guides, sensors, gate. Plus seven 
 
 ### The steps
 
-1. **Grilling**, live: `/grill-me`. The teacher answers. About 6 minutes.
+1. **Grilling**: `/grill-me`. Round 1 live, the teacher answers. Rounds 2 and 3 recorded.
 2. **Spec**: `/to-spec` writes it as a GitHub issue.
 3. **Tickets**: `/to-tickets` makes 4 issues with their blockers.
-4. **Workflow**: one new agent for each ticket, then the gate. Recorded, shown at a higher speed.
+4. **Workflow**: one new agent for each ticket, then the gate. Recorded.
 5. **Pull request**: the person reviews.
 
 </div>
@@ -840,12 +656,10 @@ Make a prediction: how many questions before the first line of code?
 |---|---|
 | Grilling | 3 rounds, **24 questions**. About 25 seconds of agent time for each round |
 | Spec | Issue #1: 28 user stories, 108 lines. The agent asked to confirm the test seams first |
-| Tickets | Issues #2 to #5: 4 vertical slices, 8 to 12 acceptance criteria each. #3 waits for #2, #4 and #5 wait for #3 |
-| Cost of the three steps | 0.83 USD |
-| Workflow, run 1 | #2 and #3 done, about 4 minutes each. Then the session stopped: 2.84 USD |
-| Workflow, run 2 | #4 and #5 done, pull request #6 opened: 1.92 USD |
-| Final gate, run by us | `GATE: OK`. 60 tests, 70 of 70 mutants killed, worst CRAP score 7.0 |
-| Pull request | Open, not merged. 505 new lines of code, 784 new lines of tests |
+| Tickets | Issues #2 to #5: 4 vertical slices, 8 to 12 acceptance criteria each. #3 waits for #2, #4 and #5 wait for #3. Cost of the three steps: 0.83 USD |
+| Workflow | Run 1: #2 and #3, about 4 minutes each, then the session stopped (2.84 USD). Run 2: #4 and #5, then pull request #6 (1.92 USD) |
+| Final gate | Run by us: `GATE: OK`. 60 tests, 70 of 70 mutants killed, worst CRAP score 7.0 |
+| Pull request | Open, not merged. 505 lines of code and 784 of tests in `src`. It also contains the setup of the demo: 2,042 lines in 40 files |
 
 <p class="src">3 December 2026, Claude Opus 5.5, isolated configuration, one run: a single sample. The answers came from a script that the teacher approved before; in round 3 they accepted the recommendations of the agent. Issues and pull request: github.com/rcardin/agent-eng-workshop/issues/1 and /pull/6.</p>
 
@@ -860,18 +674,18 @@ Make a prediction: how many questions before the first line of code?
 
 ### The questions carry the decisions
 
-24 questions before the first line of code. The person made each decision of the domain. One decision of design was given to the agent: it stated its choice and waited.
+24 questions before the first line of code. One decision of design was given to the agent: it stated its choice and waited. In round 3 a script said yes to each recommendation. That is the risk of this workflow: **a fast yes is not a decision**.
 
 ### The loop stopped, and that was useful
 
-Run 1 stopped after 10 minutes: a limit of the mode without a screen. A second run would do #2 and #3 again. The fix: the queue reads the commit messages and goes on from #4.
+Run 1 stopped: in `claude -p` mode, background work is stopped 10 minutes after the last turn. A second run would do #2 and #3 again. The fix: the queue reads the commit messages and goes on from #4.
 
 </div>
 <div>
 
 ### The gate is not a report
 
-A second agent ran the gate after each ticket. Then we ran it. No file of the harness changed.
+A second agent ran the gate after each ticket. Then we ran it. No sensor changed. The glossary and the class diagram got the new terms, as the spec asked.
 
 ### The last gate is a person
 
@@ -886,7 +700,7 @@ The state of a loop is in Git and in the tracker, not in a context window.
 </div>
 </div>
 
-<p class="src">Rehearsal of 3 December 2026. The logs do not show the steps inside each ticket, thus we do not count the red gates inside a ticket.</p>
+<p class="src">Rehearsal of 3 December 2026. The logs do not show the steps inside each ticket, thus we do not count the red gates inside a ticket. A review found that the first version of the script opened a pull request also after a red gate. We fixed it after the rehearsal; the fixed version has not run again.</p>
 
 ---
 
@@ -899,15 +713,15 @@ The state of a loop is in Git and in the tracker, not in a context window.
 | Peng et al., 2023 | Experiment. One new task: an HTTP server | 95 freelance developers | 55.8% faster with the assistant |
 | Cui et al., 2025 | Three experiments in companies. Code completion | 4,867 developers | 26.08% more completed tasks |
 | METR, 2025 | Experiment. Real issues in the developer's own repository | 16 experienced developers, 246 issues | **19% slower** with AI. They believed that they were 20% faster |
-| METR, 2026 | The same design, with newer agents | 57 developers, more than 800 tasks | No clear effect. METR: "an unreliable signal" |
+| METR, 2026 | The same design, with newer agents | 57 developers, more than 800 tasks | Raw data: 4% to 18% faster, intervals include zero. METR: "an unreliable signal" |
 
 <div class="note">
 
-A small new task: a large gain. A mature code base and an expert: no gain, or a loss. And the developers could not feel the difference.
+The gain depends on the task, the code base and the year. The developers could not feel the difference.
 
 </div>
 
-<p class="src">Peng et al., arXiv 2302.06590 (95% interval: 21 to 89%). Cui et al., SSRN 4945566 (standard error 10.3%). METR, 10 July 2025 and 24 February 2026.</p>
+<p class="src">Peng et al., arXiv 2302.06590 (95% interval: 21 to 89%). Cui et al., SSRN 4945566 (standard error 10.3%). METR, 10 July 2025 and 24 February 2026: it says that its bias goes against AI.</p>
 
 ---
 
@@ -922,11 +736,11 @@ A small new task: a large gain. A mature code base and an expert: no gain, or a 
 | He et al., MSR 2026 | Open source projects that adopt Cursor, with controls | Speed: "transient" increase. Warnings and complexity: "persistent" increase |
 | Agarwal et al., 2026 | Open source projects that adopt agents | Warnings about 18% up, cognitive complexity about 39% up |
 | Borg et al., 2025 | Experiment, 151 participants | Code written with AI was not harder to change later |
-| Perry et al., CCS 2023 | User study, 47 participants | SQL injection: 36% with AI, 7% without. The AI group was more confident |
+| Perry et al., CCS 2023 | User study, 47 participants, mostly students | SQL injection: 36% with AI, 7% without. The AI group was more confident |
 
 <div class="note">
 
-The pattern that repeats: more output first, then a cost in stability or complexity.
+Two repository studies: more output first, then more complexity. Borg found no cost.
 
 </div>
 
@@ -943,16 +757,11 @@ The pattern that repeats: more output first, then a cost in stability or complex
 
 Shen and Tamkin (Anthropic), 2026. An experiment.
 
-- 52 software engineers, most of them junior
+- 52 developers, 26 in each group
 - They learn a library that is new to them, with or without an AI assistant
 - Then a quiz, without AI
 
-| | Quiz score |
-|---|---|
-| With the assistant | **50%** |
-| Without | **67%** |
-
-The AI group was about two minutes faster. The difference was not significant.
+The group with the assistant scored **4.15 points lower** on a quiz of 27 points: about **15 percentage points** lower (Cohen's d = 0.74, p = 0.01).
 
 </div>
 <div>
@@ -973,7 +782,7 @@ The authors say that this second analysis shows no causal link. The sample is sm
 </div>
 </div>
 
-<p class="src">Shen and Tamkin, "How AI Impacts Skill Formation", arXiv 2601.20245, 2026. A chat assistant, not an agent.</p>
+<p class="src">Shen and Tamkin, "How AI Impacts Skill Formation", arXiv 2601.20245, version 3, November 2026. A chat assistant, not an agent.</p>
 
 ---
 
@@ -998,7 +807,7 @@ The authors say that this second analysis shows no causal link. The sample is sm
 
 - **Self report is not a measure.** METR: slower, and sure to be faster. Perry: less secure, and more confident.
 - **Context decides.** The same tool helps in one place and causes damage in a different one.
-- **Speed arrives first. The cost arrives later.**
+- **Where studies measured a cost, it came after the speed.**
 
 > "AI's primary role in software development is that of an amplifier. It magnifies the strengths of high-performing organizations and the dysfunctions of struggling ones."
 > <small>DORA, 2025</small>
@@ -1094,20 +903,20 @@ In your project, you decide how to use an agent. Say what you did, and what you 
 | Ring | It answers this failure | You build it with |
 |---|---|---|
 | Prompt | The model answers what you wrote | Requirements |
-| Context | A prompt cannot carry the project | Documentation, glossary, diagrams |
+| Context | A prompt cannot carry the project | Documentation, glossary, UML diagrams |
 | Harness | Knowledge is not a check | Tests, architecture rules, a gate |
 | Loop | A person starts each session | Small tasks, a new context, a stop condition |
 | Factory | One loop, one queue | Many loops, one review gate |
-| Lifecycle | Fast work on the wrong thing | Elicitation before, validation after |
+| Lifecycle | Fast work on the wrong thing | Requirements elicitation before, validation after |
 
 </div>
 <div>
 
-![Onion model with seven concentric rings. From the centre: LLM, prompt, context, harness, loop, software factory, AI native lifecycle. h:400](assets/onion.svg)
+![Onion model with seven concentric rings. From the centre: LLM, prompt, context, harness, loop, software factory, AI native lifecycle. h:370](assets/onion.svg)
 
 <div class="fix">
 
-Each outer ring is only as good as the rings inside it.
+Each outer ring is only as good as the rings inside it. You decide what to build, and you accept it.
 
 </div>
 
@@ -1123,8 +932,8 @@ Each outer ring is only as good as the rings inside it.
 - Geoffrey Huntley, "Ralph Wiggum as a 'software engineer'", 14 July 2025. https://ghuntley.com/ralph/
 - Addy Osmani, "Loop Engineering", 7 June 2026. https://addyosmani.com/blog/loop-engineering/
 - Addy Osmani, "Software Factories, Light and Dark", 20 July 2026. https://addyosmani.com/blog/software-factories/
-- Sandeco Macedo, loop specification, arXiv 2607.00038, 28 June 2026. https://arxiv.org/abs/2607.00038
-- Dan Shapiro, "The Five Levels: from Spicy Autocomplete to the Dark Factory", 23 January 2026. https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/
+- Sandeco Macedo, "Stop Hand-Holding Your Coding Agent: Engineering the Loops that Replace Step-by-Step Prompting", arXiv 2607.00038, 28 June 2026. https://arxiv.org/abs/2607.00038
+- Dan Shapiro, "The Five Levels: from Spicy Autocomplete to the Dark Factory" (levels 0 to 5), 23 January 2026. https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/
 - Justin McCarthy, "Software Factories And The Agentic Moment", StrongDM, 6 February 2026. https://factory.strongdm.ai/
 - Paul Iusztin, "Inside a Software Factory", O'Reilly Radar, 4 September 2026. https://www.oreilly.com/radar/inside-a-software-factory/
 - Anthropic, Claude Code documentation: workflows, subagents, worktrees, hooks. https://code.claude.com/docs
@@ -1136,11 +945,11 @@ Each outer ring is only as good as the rings inside it.
 
 # Sources: lifecycle
 
-- Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS DevOps Blog, 23 July 2025. https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/
+- Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS DevOps Blog, 31 July 2025. https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/
 - AWS Labs, AI-DLC workflows. https://github.com/awslabs/aidlc-workflows
 - GitHub, Spec Kit, README and `spec-driven.md`. https://github.com/github/spec-kit
 - Den Delimarsky, "Spec-driven development with AI: Get started with a new open source toolkit", GitHub Blog, 2 September 2025. https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/
-- Nikhil Swaminathan and Deepak Singh, "Introducing Kiro", 14 July 2025. https://kiro.dev/blog/introducing-kiro/ . Specs: https://kiro.dev/docs/specs/
+- Nikhil Swaminathan and Deepak Singh, "Introducing Kiro", 14 July 2025. https://kiro.dev/blog/introducing-kiro/ . Specs: https://kiro.dev/docs/specs/feature-specs/
 - Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html
 - François Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", Marmelab, 12 November 2025. https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html
 - Marc Brooker, "Spec Driven Development isn't Waterfall", 2026. https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec
