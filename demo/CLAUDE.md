@@ -41,3 +41,15 @@ legacy code only where it must connect to it.
 ## Commands
 
 - `mvn -q test` runs the tests.
+- `./gate.sh` runs the quality gate.
+
+## Definition of done
+
+`./gate.sh` exits 0. It runs, in order: format, tests and architecture rules, PMD, CRAP
+(maximum 8 for each method), mutation testing (100% on `domain` and `application`).
+
+- Fix the cause. Do not change a threshold, a rule, or the gate.
+- Legacy violations of the architecture rules are frozen in
+  `src/test/resources/frozen-violations`. Do not edit that folder. A new violation fails.
+- `mvn -q -Pgate spotless:apply` fixes the format.
+- The Git `pre-commit` hook runs the same gate. Do not use `--no-verify`.

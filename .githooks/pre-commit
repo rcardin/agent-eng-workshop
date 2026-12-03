@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: no commit enters the history unless the gate passes.
+# Install one time for each clone: git config core.hooksPath .githooks
+if git diff --cached --name-only | grep -q '^demo/'; then
+  exec demo/gate.sh
+fi

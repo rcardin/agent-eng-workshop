@@ -1,0 +1,4 @@
+Method <dev.workshop.library.domain.Loan.setBookId(dev.workshop.library.domain.BookId)> has name matching 'set[A-Z].*' in (Loan.java:17)
+Method <dev.workshop.library.domain.Loan.setDueDate(java.time.LocalDate)> has name matching 'set[A-Z].*' in (Loan.java:33)
+Method <dev.workshop.library.domain.Loan.setMemberId(dev.workshop.library.domain.MemberId)> has name matching 'set[A-Z].*' in (Loan.java:25)
+Method <dev.workshop.library.domain.Loan.setReturned(boolean)> has name matching 'set[A-Z].*' in (Loan.java:41)
