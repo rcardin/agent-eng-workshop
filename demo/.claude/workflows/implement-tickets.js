@@ -21,8 +21,9 @@ const TICKETS = {
           number: { type: 'integer' },
           title: { type: 'string' },
           blockedBy: { type: 'array', items: { type: 'integer' } },
+          committed: { type: 'boolean' },
         },
-        required: ['number', 'title', 'blockedBy'],
+        required: ['number', 'title', 'blockedBy', 'committed'],
       },
     },
   },
@@ -45,16 +46,20 @@ const queue = await agent(
   'List the open GitHub issues of this repository that have the label `ready-for-agent`. ' +
     'For each one give its number, its title and the numbers of the issues that block it ' +
     '(native dependencies, or a "Blocked by" section in the body). Leave out a spec: an issue that ' +
-    'is the parent of other issues is not a ticket. Do not change anything.',
+    'is the parent of other issues is not a ticket. For each ticket say if the current branch already ' +
+    'has a commit for it: `git log main..HEAD` shows a message with "Refs #<number>". Do not change anything.',
   { label: 'read the queue', phase: 'Queue', schema: TICKETS, effort: 'low' },
 )
 
 // The control flow is plain code, not a model decision: take the first ticket with no open blocker.
-const open = new Map(queue.tickets.map((t) => [t.number, t]))
-const done = []
+// The state of the loop is in Git and in the tracker, not in a context window: a second run goes on
+// from the first ticket that has no commit.
+const open = new Map(queue.tickets.filter((t) => !t.committed).map((t) => [t.number, t]))
+const done = queue.tickets.filter((t) => t.committed).map((t) => t.number)
+const before = done.length
 const MAX_TICKETS = 6
 
-while (open.size > 0 && done.length < MAX_TICKETS) {
+while (open.size > 0 && done.length - before < MAX_TICKETS) {
   const next = [...open.values()]
     .sort((a, b) => a.number - b.number)
     .find((t) => t.blockedBy.every((b) => !open.has(b)))
