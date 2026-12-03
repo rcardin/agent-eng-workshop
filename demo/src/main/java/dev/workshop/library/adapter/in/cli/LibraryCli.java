@@ -1,6 +1,7 @@
 package dev.workshop.library.adapter.in.cli;
 
 import dev.workshop.library.application.port.in.BorrowBookUseCase;
+import dev.workshop.library.application.port.in.CalculateLateFeeUseCase;
 import dev.workshop.library.application.port.in.FindLoanUseCase;
 import dev.workshop.library.application.port.in.ReturnBookUseCase;
 import dev.workshop.library.application.service.Today;
@@ -14,17 +15,22 @@ import java.util.Optional;
 
 public class LibraryCli {
 
-  static final String USAGE = "Usage: borrow <book> <member> | return <book> | status <book>";
+  static final String USAGE = "Usage: borrow <book> <member> | return <book> | status <book> | fee <book>";
 
   private final BorrowBookUseCase borrowBook;
   private final ReturnBookUseCase returnBook;
   private final FindLoanUseCase findLoan;
+  private final CalculateLateFeeUseCase calculateLateFee;
 
   public LibraryCli(
-      BorrowBookUseCase borrowBook, ReturnBookUseCase returnBook, FindLoanUseCase findLoan) {
+      BorrowBookUseCase borrowBook,
+      ReturnBookUseCase returnBook,
+      FindLoanUseCase findLoan,
+      CalculateLateFeeUseCase calculateLateFee) {
     this.borrowBook = borrowBook;
     this.returnBook = returnBook;
     this.findLoan = findLoan;
+    this.calculateLateFee = calculateLateFee;
   }
 
   public String handle(String line) {
@@ -40,6 +46,10 @@ public class LibraryCli {
       }
       if (words.length == 2 && "status".equals(words[0])) {
         return status(words[1]);
+      }
+      if (words.length == 2 && "fee".equals(words[0])) {
+        return "Book " + words[1] + " late fee: "
+            + calculateLateFee.lateFeeFor(new BookId(words[1])).toText();
       }
       return USAGE;
     } catch (LibraryException e) {

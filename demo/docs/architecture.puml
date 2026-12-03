@@ -13,13 +13,16 @@ package "application" {
     interface BorrowBookUseCase
     interface ReturnBookUseCase
     interface FindLoanUseCase
+    interface CalculateLateFeeUseCase
   }
   package "service" {
     class LoanService <<legacy>>
     class Today <<legacy>>
+    class LateFeeService
   }
   package "port.out" {
     interface LoanRepository
+    interface MemberCategories
   }
 }
 
@@ -28,11 +31,16 @@ package "domain" {
   class BookId <<record>>
   class MemberId <<record>>
   class LibraryException
+  class Money <<record>>
+  enum MemberCategory
+  class LateDays <<pure functions>>
+  class LateFee <<pure functions>>
 }
 
 package "adapter.out.memory" {
   class InMemoryLoanRepository
   class MemberDirectory <<legacy>>
+  class MemberDirectoryCategories
 }
 
 class Main <<composition root>>
@@ -51,6 +59,18 @@ Loan *-- MemberId
 Main ..> LibraryCli : wires
 Main ..> LoanService : wires
 Main ..> InMemoryLoanRepository : wires
+LibraryCli ..> CalculateLateFeeUseCase
+LateFeeService ..|> CalculateLateFeeUseCase
+LateFeeService ..> LoanRepository
+LateFeeService ..> MemberCategories
+LateFeeService ..> LateFee
+LateFee ..> LateDays
+LateFee ..> Money
+LateFee ..> MemberCategory
+MemberDirectoryCategories ..|> MemberCategories
+MemberDirectoryCategories ..> MemberDirectory : translates
+Main ..> LateFeeService : wires
+Main ..> MemberDirectoryCategories : wires
 
 LibraryCli .[#red].> Today : legacy, forbidden in new code
 LoanService .[#red].> Today : legacy, forbidden in new code
