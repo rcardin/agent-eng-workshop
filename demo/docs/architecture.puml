@@ -15,6 +15,7 @@ package "application" {
     interface FindLoanUseCase
     interface ReserveBookUseCase
     interface ListReservationsUseCase
+    class ReservationListing <<record>>
   }
   package "service" {
     class LoanService <<legacy>>
@@ -24,6 +25,7 @@ package "application" {
   package "port.out" {
     interface LoanRepository
     interface ReservationRepository
+    interface ReservationHolds
   }
 }
 
@@ -38,6 +40,8 @@ package "domain" {
   class OwnLoanReservationException
   class DuplicateReservationException
   class ReservationLimitException
+  class BookReservedException
+  class OpeningDays
 }
 
 package "adapter.out.memory" {
@@ -64,6 +68,10 @@ ReservationService ..|> ListReservationsUseCase
 ReservationService ..> ReservationRepository
 ReservationService ..> LoanRepository : reads open loans
 ReservationService ..> ReservationQueue
+ReservationService ..|> ReservationHolds
+LoanService ..> ReservationHolds : before a borrow, after a return
+ListReservationsUseCase ..> ReservationListing
+ReservationQueue ..> OpeningDays : last day of a hold
 InMemoryReservationRepository ..|> ReservationRepository
 ReservationQueue *-- "0..*" Reservation
 Reservation *-- BookId
@@ -72,6 +80,7 @@ BookAvailableException --|> LibraryException
 OwnLoanReservationException --|> LibraryException
 DuplicateReservationException --|> LibraryException
 ReservationLimitException --|> LibraryException
+BookReservedException --|> LibraryException
 Loan *-- BookId
 Loan *-- MemberId
 Main ..> LibraryCli : wires

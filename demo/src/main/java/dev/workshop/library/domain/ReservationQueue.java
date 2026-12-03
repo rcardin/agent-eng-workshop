@@ -8,8 +8,12 @@ import java.util.Optional;
 /**
  * The reservations of one book, first come, first served. The order is the order of insertion, the
  * same for students and staff.
+ *
+ * @param holdStart the day on which the current hold of the first member started, empty if the book
+ *     is not held
  */
-public record ReservationQueue(BookId bookId, List<Reservation> reservations) {
+public record ReservationQueue(
+    BookId bookId, List<Reservation> reservations, Optional<LocalDate> holdStart) {
 
   /** The most active reservations that one member can hold, across all books. */
   public static final int MAX_ACTIVE_RESERVATIONS = 3;
@@ -19,7 +23,7 @@ public record ReservationQueue(BookId bookId, List<Reservation> reservations) {
   }
 
   public static ReservationQueue empty(BookId bookId) {
-    return new ReservationQueue(bookId, List.of());
+    return new ReservationQueue(bookId, List.of(), Optional.empty());
   }
 
   /**
@@ -30,10 +34,10 @@ public record ReservationQueue(BookId bookId, List<Reservation> reservations) {
    */
   public ReservationQueue reserve(
       MemberId memberId, Optional<MemberId> borrower, int activeReservations, LocalDate today) {
-    if (borrower.isEmpty()) {
+    if (borrower.isEmpty() && holdStart.isEmpty()) {
       throw new BookAvailableException(bookId);
     }
-    if (borrower.get().equals(memberId)) {
+    if (borrower.equals(Optional.of(memberId))) {
       throw new OwnLoanReservationException(bookId, memberId);
     }
     if (hasReservationOf(memberId)) {
@@ -44,7 +48,40 @@ public record ReservationQueue(BookId bookId, List<Reservation> reservations) {
     }
     List<Reservation> added = new ArrayList<>(reservations);
     added.add(new Reservation(bookId, memberId, today));
-    return new ReservationQueue(bookId, added);
+    return new ReservationQueue(bookId, added, holdStart);
+  }
+
+  /**
+   * A new queue in which the book, just returned, is held for the first member from today. An empty
+   * queue stays empty and the book is available to everybody.
+   */
+  public ReservationQueue startHold(LocalDate today) {
+    if (reservations.isEmpty()) {
+      return this;
+    }
+    return new ReservationQueue(bookId, reservations, Optional.of(today));
+  }
+
+  /**
+   * A new queue after a borrow of the book by the member. If the book is held for the member, the
+   * borrow fulfils the reservation and the next member becomes first.
+   *
+   * @throws BookReservedException if the book is held for another member
+   */
+  public ReservationQueue borrowBy(MemberId memberId) {
+    if (holdStart.isEmpty()) {
+      return this;
+    }
+    if (!reservations.getFirst().memberId().equals(memberId)) {
+      throw new BookReservedException(bookId);
+    }
+    return new ReservationQueue(
+        bookId, reservations.subList(1, reservations.size()), Optional.empty());
+  }
+
+  /** The last day of the current hold, empty if the book is not held. */
+  public Optional<LocalDate> heldUntil() {
+    return holdStart.map(OpeningDays::lastDayOfHold);
   }
 
   public boolean hasReservationOf(MemberId memberId) {

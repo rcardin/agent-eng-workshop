@@ -1,8 +1,10 @@
 package dev.workshop.library.application.service;
 
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
+import dev.workshop.library.application.port.in.ReservationListing;
 import dev.workshop.library.application.port.in.ReserveBookUseCase;
 import dev.workshop.library.application.port.out.LoanRepository;
+import dev.workshop.library.application.port.out.ReservationHolds;
 import dev.workshop.library.application.port.out.ReservationRepository;
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.Loan;
@@ -11,10 +13,10 @@ import dev.workshop.library.domain.Reservation;
 import dev.workshop.library.domain.ReservationQueue;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
-public class ReservationService implements ReserveBookUseCase, ListReservationsUseCase {
+public class ReservationService
+    implements ReserveBookUseCase, ListReservationsUseCase, ReservationHolds {
 
   private final ReservationRepository reservations;
   private final LoanRepository loans;
@@ -39,7 +41,18 @@ public class ReservationService implements ReserveBookUseCase, ListReservationsU
   }
 
   @Override
-  public List<Reservation> reservations(BookId bookId) {
-    return reservations.findByBook(bookId).reservations();
+  public ReservationListing reservations(BookId bookId) {
+    ReservationQueue queue = reservations.findByBook(bookId);
+    return new ReservationListing(queue.reservations(), queue.heldUntil());
+  }
+
+  @Override
+  public void beforeBorrow(BookId bookId, MemberId memberId) {
+    reservations.save(reservations.findByBook(bookId).borrowBy(memberId));
+  }
+
+  @Override
+  public void afterReturn(BookId bookId) {
+    reservations.save(reservations.findByBook(bookId).startHold(LocalDate.now(clock)));
   }
 }

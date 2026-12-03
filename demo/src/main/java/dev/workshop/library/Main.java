@@ -16,10 +16,10 @@ public final class Main {
 
   public static void main(String[] args) {
     InMemoryLoanRepository loans = new InMemoryLoanRepository();
-    LoanService service = new LoanService(loans);
     ReservationService reservations =
         new ReservationService(
             new InMemoryReservationRepository(), loans, Clock.systemDefaultZone());
+    LoanService service = new LoanService(loans, reservations);
     LibraryCli cli = new LibraryCli(service, service, service, reservations, reservations);
     PrintStream out = System.out;
     try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {

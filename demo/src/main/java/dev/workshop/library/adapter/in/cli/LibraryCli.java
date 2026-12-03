@@ -3,6 +3,7 @@ package dev.workshop.library.adapter.in.cli;
 import dev.workshop.library.application.port.in.BorrowBookUseCase;
 import dev.workshop.library.application.port.in.FindLoanUseCase;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
+import dev.workshop.library.application.port.in.ReservationListing;
 import dev.workshop.library.application.port.in.ReserveBookUseCase;
 import dev.workshop.library.application.port.in.ReturnBookUseCase;
 import dev.workshop.library.application.service.Today;
@@ -73,16 +74,17 @@ public class LibraryCli {
   }
 
   private String reservations(String book) {
-    List<Reservation> queue = listReservations.reservations(new BookId(book));
+    ReservationListing listing = listReservations.reservations(new BookId(book));
+    List<Reservation> queue = listing.reservations();
     if (queue.isEmpty()) {
       return "No reservations for book " + book;
     }
     StringBuilder lines = new StringBuilder();
-    for (int position = 1; position <= queue.size(); position++) {
-      if (position > 1) {
-        lines.append('\n');
-      }
-      lines.append(position).append(". ").append(queue.get(position - 1).memberId().value());
+    lines.append("1. ").append(queue.getFirst().memberId().value());
+    listing.heldUntil().ifPresent(day -> lines.append(" (held until ").append(day).append(')'));
+    for (int position = 2; position <= queue.size(); position++) {
+      lines.append('\n').append(position).append(". ");
+      lines.append(queue.get(position - 1).memberId().value());
     }
     return lines.toString();
   }

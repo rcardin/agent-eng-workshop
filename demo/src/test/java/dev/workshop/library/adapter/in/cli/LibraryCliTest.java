@@ -3,37 +3,59 @@ package dev.workshop.library.adapter.in.cli;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.workshop.library.adapter.out.memory.InMemoryLoanRepository;
+import dev.workshop.library.adapter.out.memory.InMemoryReservationRepository;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
+import dev.workshop.library.application.port.in.ReservationListing;
 import dev.workshop.library.application.port.in.ReserveBookUseCase;
 import dev.workshop.library.application.service.LoanService;
+import dev.workshop.library.application.service.ReservationService;
 import dev.workshop.library.application.service.Today;
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.DuplicateReservationException;
 import dev.workshop.library.domain.MemberId;
 import dev.workshop.library.domain.Reservation;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class LibraryCliTest {
 
-  private final LoanService service = new LoanService(new InMemoryLoanRepository());
+  private final InMemoryLoanRepository loans = new InMemoryLoanRepository();
+  private final LoanService service =
+      new LoanService(
+          loans,
+          new ReservationService(
+              new InMemoryReservationRepository(),
+              loans,
+              Clock.fixed(Instant.parse("2030-03-04T00:00:00Z"), ZoneOffset.UTC)));
   private final List<Reservation> reserved = new ArrayList<>();
-  private final Map<BookId, List<Reservation>> queues =
+  private final Map<BookId, ReservationListing> queues =
       Map.of(
           new BookId("B7"),
-          List.of(reservation("B7", "bob"), reservation("B7", "carol"), reservation("B7", "dan")));
+          new ReservationListing(
+              List.of(
+                  reservation("B7", "bob"), reservation("B7", "carol"), reservation("B7", "dan")),
+              Optional.empty()),
+          new BookId("B8"),
+          new ReservationListing(
+              List.of(reservation("B8", "bob"), reservation("B8", "carol")),
+              Optional.of(LocalDate.of(2026, 12, 8))));
   private final ReserveBookUseCase reserveStub =
       (book, member) -> {
         Reservation reservation = new Reservation(book, member, LocalDate.of(2030, 3, 4));
         reserved.add(reservation);
         return reservation;
       };
-  private final ListReservationsUseCase listStub = book -> queues.getOrDefault(book, List.of());
+  private final ListReservationsUseCase listStub =
+      book -> queues.getOrDefault(book, new ReservationListing(List.of(), Optional.empty()));
   private final LibraryCli cli = new LibraryCli(service, service, service, reserveStub, listStub);
 
   @BeforeEach
@@ -103,6 +125,11 @@ class LibraryCliTest {
   @Test
   void reservationsListsTheQueueOfTheBookInOrderOneLineEach() {
     assertThat(cli.handle("reservations B7")).isEqualTo("1. bob\n2. carol\n3. dan");
+  }
+
+  @Test
+  void reservationsShowTheLastDayOfTheHoldOnTheFirstLineOfAHeldBook() {
+    assertThat(cli.handle("reservations B8")).isEqualTo("1. bob (held until 2026-12-08)\n2. carol");
   }
 
   @Test

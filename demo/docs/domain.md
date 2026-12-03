@@ -10,11 +10,19 @@ Facts about the library that the code does not show, or shows badly.
   Sunday, so a Sunday is never a late day. A loan that is due on Friday and comes back on the
   next Monday is 2 days late (Saturday and Monday).
 - **Late fee**: the money that a member owes for the late days of a loan.
-- **Reservation**: one member waiting for one book that another member has on loan. The
-  reservations of a book form one queue, first come, first served, the same for students and
-  staff. A member cannot reserve a book that has no open loan (borrow it instead), a book they
-  have on loan themselves, or the same book twice. A member holds at most 3 active reservations
+- **Opening day**: a day on which the library is open, every day but Sunday.
+- **Reservation**: one member waiting for one book that another member has on loan, or that is
+  held. The reservations of a book form one queue, first come, first served, the same for
+  students and staff. A member cannot reserve a book that has no open loan and is not held
+  (borrow it instead), a book they have on loan themselves, or the same book twice. A member holds at most 3 active reservations
   across all books. A reservation is free and changes nothing on the current loan.
+- **Hold**: when a reserved book comes back, it is held for the first member of its queue for 3
+  opening days. The return day does not count; the member can borrow the book up to and
+  including the 3rd opening day. A book returned on Friday is held Saturday, Monday and Tuesday;
+  a book returned on Saturday is held Monday, Tuesday and Wednesday. During the hold only that
+  member can borrow the book; the borrow fulfils their reservation and the next member becomes
+  first. Other members can still reserve a held book. A book returned with an empty queue is not
+  held.
 
 ## Rules for all amounts of money
 
