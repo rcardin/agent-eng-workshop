@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class LibraryCliTest {
 
   private final LoanService service = new LoanService(new InMemoryLoanRepository());
-  private final LibraryCli cli = new LibraryCli(service, service, service);
+  private final LibraryCli cli = new LibraryCli(service, service, service, service);
 
   @BeforeEach
   void setUp() {
@@ -47,11 +47,24 @@ class LibraryCliTest {
   }
 
   @Test
+  void testFee() {
+    assertThat(cli.handle("fee B1")).isEqualTo("Error: Book B1 is not on loan");
+
+    cli.handle("borrow B1 alice");
+    assertThat(cli.handle("fee B1")).isEqualTo("Book B1 late fee: 0.00 EUR");
+
+    Today.fix(LocalDate.of(2030, 3, 21));
+    assertThat(cli.handle("fee B1")).isEqualTo("Book B1 late fee: 1.50 EUR");
+  }
+
+  @Test
   void testUsage() {
     assertThat(cli.handle("dance")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("borrow B1")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("return")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("status")).isEqualTo(LibraryCli.USAGE);
+    assertThat(cli.handle("fee")).isEqualTo(LibraryCli.USAGE);
+    assertThat(cli.handle("fee B1 now")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("return B1 now")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("status B1 now")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("borrow B1 alice now")).isEqualTo(LibraryCli.USAGE);

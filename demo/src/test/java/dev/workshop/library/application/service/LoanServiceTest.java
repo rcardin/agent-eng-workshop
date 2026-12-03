@@ -10,6 +10,7 @@ import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.Loan;
 import dev.workshop.library.domain.LoanNotFoundException;
 import dev.workshop.library.domain.MemberId;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,6 +84,35 @@ class LoanServiceTest {
   @Test
   void testReturnNotOnLoan() {
     assertThatThrownBy(() -> service.returnBook(BOOK))
+        .isInstanceOf(LoanNotFoundException.class)
+        .hasMessage("Book B1 is not on loan");
+  }
+
+  @Test
+  void testLateFee() {
+    service.borrow(BOOK, ALICE); // due 2030-03-18
+
+    Today.fix(LocalDate.of(2030, 3, 18));
+    assertThat(service.lateFee(BOOK)).isEqualTo(new BigDecimal("0.00"));
+
+    Today.fix(LocalDate.of(2030, 3, 28)); // 10 days late: 7 * 0.50 + 3 * 1.00
+    assertThat(service.lateFee(BOOK)).isEqualTo(new BigDecimal("6.50"));
+
+    Today.fix(LocalDate.of(2030, 6, 1));
+    assertThat(service.lateFee(BOOK)).isEqualTo(new BigDecimal("20.00"));
+  }
+
+  @Test
+  void testLateFeeStaff() {
+    service.borrow(BOOK, BOB); // due 2030-04-01
+
+    Today.fix(LocalDate.of(2030, 5, 1));
+    assertThat(service.lateFee(BOOK)).isEqualTo(new BigDecimal("0.00"));
+  }
+
+  @Test
+  void testLateFeeNotOnLoan() {
+    assertThatThrownBy(() -> service.lateFee(BOOK))
         .isInstanceOf(LoanNotFoundException.class)
         .hasMessage("Book B1 is not on loan");
   }

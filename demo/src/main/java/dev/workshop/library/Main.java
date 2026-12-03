@@ -13,7 +13,7 @@ public final class Main {
 
   public static void main(String[] args) {
     LoanService service = new LoanService(new InMemoryLoanRepository());
-    LibraryCli cli = new LibraryCli(service, service, service);
+    LibraryCli cli = new LibraryCli(service, service, service, service);
     PrintStream out = System.out;
     try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
       while (in.hasNextLine()) {
