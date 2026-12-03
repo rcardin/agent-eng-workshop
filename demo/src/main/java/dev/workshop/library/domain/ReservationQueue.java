@@ -72,7 +72,7 @@ public record ReservationQueue(
     if (holdStart.isEmpty()) {
       return this;
     }
-    if (!reservations.getFirst().memberId().equals(memberId)) {
+    if (!isHeldFor(memberId)) {
       throw new BookReservedException(bookId);
     }
     return withoutFirst();
