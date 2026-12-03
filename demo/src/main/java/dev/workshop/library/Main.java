@@ -20,7 +20,8 @@ public final class Main {
         new ReservationService(
             new InMemoryReservationRepository(), loans, Clock.systemDefaultZone());
     LoanService service = new LoanService(loans, reservations);
-    LibraryCli cli = new LibraryCli(service, service, service, reservations, reservations);
+    LibraryCli cli =
+        new LibraryCli(service, service, service, reservations, reservations, reservations);
     PrintStream out = System.out;
     try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
       while (in.hasNextLine()) {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.workshop.library.adapter.out.memory.InMemoryLoanRepository;
 import dev.workshop.library.adapter.out.memory.InMemoryReservationRepository;
+import dev.workshop.library.application.port.in.CancelReservationUseCase;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
 import dev.workshop.library.application.port.in.ReservationListing;
 import dev.workshop.library.application.port.in.ReserveBookUseCase;
@@ -13,6 +14,7 @@ import dev.workshop.library.application.service.Today;
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.DuplicateReservationException;
 import dev.workshop.library.domain.MemberId;
+import dev.workshop.library.domain.NoReservationException;
 import dev.workshop.library.domain.Reservation;
 import java.time.Clock;
 import java.time.Instant;
@@ -56,7 +58,11 @@ class LibraryCliTest {
       };
   private final ListReservationsUseCase listStub =
       book -> queues.getOrDefault(book, new ReservationListing(List.of(), Optional.empty()));
-  private final LibraryCli cli = new LibraryCli(service, service, service, reserveStub, listStub);
+  private final List<Reservation> cancelled = new ArrayList<>();
+  private final CancelReservationUseCase cancelStub =
+      (book, member) -> cancelled.add(new Reservation(book, member, LocalDate.of(2030, 3, 4)));
+  private final LibraryCli cli =
+      new LibraryCli(service, service, service, reserveStub, listStub, cancelStub);
 
   @BeforeEach
   void setUp() {
@@ -116,7 +122,8 @@ class LibraryCliTest {
             (book, member) -> {
               throw new DuplicateReservationException(book, member);
             },
-            listStub);
+            listStub,
+            cancelStub);
 
     assertThat(failing.handle("reserve B1 bob"))
         .isEqualTo("Error: Member bob has already reserved book B1");
@@ -142,12 +149,39 @@ class LibraryCliTest {
     assertThat(LibraryCli.USAGE)
         .isEqualTo(
             "Usage: borrow <book> <member> | return <book> | status <book>"
-                + " | reserve <book> <member> | reservations <book>");
+                + " | reserve <book> <member> | reservations <book> | cancel <book> <member>");
     assertThat(cli.handle("reserve B1")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("reserve B1 bob now")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("reservations")).isEqualTo(LibraryCli.USAGE);
     assertThat(cli.handle("reservations B1 bob")).isEqualTo(LibraryCli.USAGE);
+    assertThat(cli.handle("cancel B1")).isEqualTo(LibraryCli.USAGE);
+    assertThat(cli.handle("cancel B1 bob now")).isEqualTo(LibraryCli.USAGE);
     assertThat(reserved).isEmpty();
+    assertThat(cancelled).isEmpty();
+  }
+
+  @Test
+  void cancelConfirmsTheCancelOfTheReservationOfTheBookForTheMember() {
+    assertThat(cli.handle(" cancel  B1  bob "))
+        .isEqualTo("Reservation of book B1 for bob cancelled");
+    assertThat(cancelled).containsExactly(reservation("B1", "bob"));
+  }
+
+  @Test
+  void aCancelWithoutAReservationIsShownAsAnError() {
+    LibraryCli failing =
+        new LibraryCli(
+            service,
+            service,
+            service,
+            reserveStub,
+            listStub,
+            (book, member) -> {
+              throw new NoReservationException(book, member);
+            });
+
+    assertThat(failing.handle("cancel B1 bob"))
+        .isEqualTo("Error: Member bob has no reservation for book B1");
   }
 
   @Test
@@ -174,7 +208,12 @@ class LibraryCliTest {
             Clock.fixed(day.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC));
     LoanService loanService = new LoanService(loans, reservationService);
     return new LibraryCli(
-        loanService, loanService, loanService, reservationService, reservationService);
+        loanService,
+        loanService,
+        loanService,
+        reservationService,
+        reservationService,
+        reservationService);
   }
 
   private static Reservation reservation(String book, String member) {

@@ -7,6 +7,7 @@ import dev.workshop.library.adapter.out.memory.InMemoryLoanRepository;
 import dev.workshop.library.adapter.out.memory.InMemoryReservationRepository;
 import dev.workshop.library.adapter.out.memory.MemberDirectory;
 import dev.workshop.library.application.port.in.BorrowBookUseCase;
+import dev.workshop.library.application.port.in.CancelReservationUseCase;
 import dev.workshop.library.application.port.in.FindLoanUseCase;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
 import dev.workshop.library.application.port.in.ReservationListing;
@@ -18,6 +19,7 @@ import dev.workshop.library.domain.BookReservedException;
 import dev.workshop.library.domain.DuplicateReservationException;
 import dev.workshop.library.domain.Loan;
 import dev.workshop.library.domain.MemberId;
+import dev.workshop.library.domain.NoReservationException;
 import dev.workshop.library.domain.OwnLoanReservationException;
 import dev.workshop.library.domain.Reservation;
 import dev.workshop.library.domain.ReservationLimitException;
@@ -50,6 +52,7 @@ class ReservationServiceTest {
   private FindLoanUseCase findLoan;
   private ReserveBookUseCase reserve;
   private ListReservationsUseCase list;
+  private CancelReservationUseCase cancel;
 
   @BeforeEach
   void setUp() {
@@ -70,6 +73,7 @@ class ReservationServiceTest {
     findLoan = loanService;
     reserve = reservationService;
     list = reservationService;
+    cancel = reservationService;
   }
 
   @AfterEach
@@ -443,6 +447,107 @@ class ReservationServiceTest {
 
     assertThat(list.reservations(BOOK).reservations()).isEmpty();
     assertThat(borrow.borrow(BOOK, BOB).getMemberId()).isEqualTo(BOB);
+  }
+
+  @Test
+  void cancellingAWaitingReservationRemovesItAndKeepsTheOrderOfTheOthers() {
+    borrow.borrow(BOOK, ALICE);
+    reserve.reserve(BOOK, BOB);
+    reserve.reserve(BOOK, CAROL);
+    reserve.reserve(BOOK, DAN);
+
+    cancel.cancel(BOOK, CAROL);
+
+    assertThat(list.reservations(BOOK).reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(BOB, DAN);
+  }
+
+  @Test
+  void cancellingTheHoldingReservationHoldsTheBookForTheNextMemberFromTheCancelDate() {
+    returnedOnFridayWithQueue(BOB, CAROL, DAN);
+
+    on(LocalDate.of(2030, 3, 11));
+    cancel.cancel(BOOK, BOB);
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(CAROL, DAN);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 14));
+  }
+
+  @Test
+  void aMemberCannotCancelAReservationTheyDoNotHave() {
+    borrow.borrow(BOOK, ALICE);
+    reserve.reserve(BOOK, BOB);
+
+    assertThatThrownBy(() -> cancel.cancel(BOOK, CAROL))
+        .isInstanceOf(NoReservationException.class)
+        .hasMessage("Member carol has no reservation for book B1");
+    assertThat(list.reservations(BOOK).reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(BOB);
+  }
+
+  @Test
+  void aSundayDoesNotCountInAHoldThatPassesOnByACancel() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(SATURDAY);
+    cancel.cancel(BOOK, BOB);
+
+    assertThat(list.reservations(BOOK).heldUntil()).contains(LocalDate.of(2030, 3, 13));
+  }
+
+  @Test
+  void cancellingAWaitingReservationOfAHeldBookLeavesTheHoldUnchanged() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(LocalDate.of(2030, 3, 11));
+    cancel.cancel(BOOK, CAROL);
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).extracting(Reservation::memberId).containsExactly(BOB);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 12));
+  }
+
+  @Test
+  void cancellingTheLastReservationOfAHeldBookMakesItAvailableToEverybody() {
+    returnedOnFridayWithQueue(BOB);
+
+    cancel.cancel(BOOK, BOB);
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).isEmpty();
+    assertThat(listing.heldUntil()).isEmpty();
+    assertThatThrownBy(() -> reserve.reserve(BOOK, CAROL))
+        .isInstanceOf(BookAvailableException.class);
+    assertThat(borrow.borrow(BOOK, CAROL).getMemberId()).isEqualTo(CAROL);
+  }
+
+  @Test
+  void aCancelledReservationDoesNotCountTowardTheLimit() {
+    borrowAll(BOOK, B2, B3, B4);
+    reserve.reserve(BOOK, BOB);
+    reserve.reserve(B2, BOB);
+    reserve.reserve(B3, BOB);
+    cancel.cancel(B2, BOB);
+
+    reserve.reserve(B4, BOB);
+
+    assertThat(list.reservations(B4).reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(BOB);
+  }
+
+  @Test
+  void aMemberWhoseHoldExpiredHasNoReservationToCancel() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(LocalDate.of(2030, 3, 13));
+
+    assertThatThrownBy(() -> cancel.cancel(BOOK, BOB)).isInstanceOf(NoReservationException.class);
   }
 
   private void returnedOnSaturdayWithQueue(MemberId... members) {

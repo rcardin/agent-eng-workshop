@@ -1,5 +1,6 @@
 package dev.workshop.library.application.service;
 
+import dev.workshop.library.application.port.in.CancelReservationUseCase;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
 import dev.workshop.library.application.port.in.ReservationListing;
 import dev.workshop.library.application.port.in.ReserveBookUseCase;
@@ -16,7 +17,10 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 public class ReservationService
-    implements ReserveBookUseCase, ListReservationsUseCase, ReservationHolds {
+    implements ReserveBookUseCase,
+        ListReservationsUseCase,
+        CancelReservationUseCase,
+        ReservationHolds {
 
   private final ReservationRepository reservations;
   private final LoanRepository loans;
@@ -47,6 +51,11 @@ public class ReservationService
   public ReservationListing reservations(BookId bookId) {
     ReservationQueue queue = current(bookId);
     return new ReservationListing(queue.reservations(), queue.heldUntil());
+  }
+
+  @Override
+  public void cancel(BookId bookId, MemberId memberId) {
+    reservations.save(current(bookId).cancel(memberId, LocalDate.now(clock)));
   }
 
   @Override

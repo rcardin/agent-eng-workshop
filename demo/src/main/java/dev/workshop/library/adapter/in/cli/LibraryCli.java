@@ -1,6 +1,7 @@
 package dev.workshop.library.adapter.in.cli;
 
 import dev.workshop.library.application.port.in.BorrowBookUseCase;
+import dev.workshop.library.application.port.in.CancelReservationUseCase;
 import dev.workshop.library.application.port.in.FindLoanUseCase;
 import dev.workshop.library.application.port.in.ListReservationsUseCase;
 import dev.workshop.library.application.port.in.ReservationListing;
@@ -21,25 +22,28 @@ public class LibraryCli {
 
   static final String USAGE =
       "Usage: borrow <book> <member> | return <book> | status <book>"
-          + " | reserve <book> <member> | reservations <book>";
+          + " | reserve <book> <member> | reservations <book> | cancel <book> <member>";
 
   private final BorrowBookUseCase borrowBook;
   private final ReturnBookUseCase returnBook;
   private final FindLoanUseCase findLoan;
   private final ReserveBookUseCase reserveBook;
   private final ListReservationsUseCase listReservations;
+  private final CancelReservationUseCase cancelReservation;
 
   public LibraryCli(
       BorrowBookUseCase borrowBook,
       ReturnBookUseCase returnBook,
       FindLoanUseCase findLoan,
       ReserveBookUseCase reserveBook,
-      ListReservationsUseCase listReservations) {
+      ListReservationsUseCase listReservations,
+      CancelReservationUseCase cancelReservation) {
     this.borrowBook = borrowBook;
     this.returnBook = returnBook;
     this.findLoan = findLoan;
     this.reserveBook = reserveBook;
     this.listReservations = listReservations;
+    this.cancelReservation = cancelReservation;
   }
 
   public String handle(String line) {
@@ -69,6 +73,14 @@ public class LibraryCli {
     }
     if (words.length == 2 && "reservations".equals(words[0])) {
       return reservations(words[1]);
+    }
+    return cancelCommand(words);
+  }
+
+  private String cancelCommand(String[] words) {
+    if (words.length == 3 && "cancel".equals(words[0])) {
+      cancelReservation.cancel(new BookId(words[1]), new MemberId(words[2]));
+      return "Reservation of book " + words[1] + " for " + words[2] + " cancelled";
     }
     return USAGE;
   }

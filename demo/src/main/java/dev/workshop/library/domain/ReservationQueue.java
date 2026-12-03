@@ -79,6 +79,26 @@ public record ReservationQueue(
   }
 
   /**
+   * A new queue without the reservation of the member. If that reservation holds the book, the hold
+   * passes to the next member from today; if the queue is now empty, the book is not held.
+   *
+   * @throws NoReservationException if the member has no reservation for the book
+   */
+  public ReservationQueue cancel(MemberId memberId, LocalDate today) {
+    if (!hasReservationOf(memberId)) {
+      throw new NoReservationException(bookId, memberId);
+    }
+    if (isHeldFor(memberId)) {
+      return passHoldFrom(today);
+    }
+    List<Reservation> kept =
+        reservations.stream()
+            .filter(reservation -> !reservation.memberId().equals(memberId))
+            .toList();
+    return new ReservationQueue(bookId, kept, holdStart);
+  }
+
+  /**
    * The queue as it is today. Each hold that ended before today has expired: its reservation is
    * removed and the hold passes to the next member, from the last day of the expired hold. Several
    * holds can expire in a row; the result depends only on the dates.
@@ -86,7 +106,7 @@ public record ReservationQueue(
   public ReservationQueue advance(LocalDate today) {
     ReservationQueue queue = this;
     while (queue.holdHasExpiredOn(today)) {
-      queue = queue.passHold();
+      queue = queue.passHoldFrom(queue.heldUntil().orElseThrow());
     }
     return queue;
   }
@@ -95,8 +115,13 @@ public record ReservationQueue(
     return heldUntil().filter(today::isAfter).isPresent();
   }
 
-  private ReservationQueue passHold() {
-    return withoutFirst().startHold(heldUntil().orElseThrow());
+  private boolean isHeldFor(MemberId memberId) {
+    return holdStart.isPresent() && reservations.getFirst().memberId().equals(memberId);
+  }
+
+  /** The queue in which the hold of the first member ends and the next member holds the book. */
+  private ReservationQueue passHoldFrom(LocalDate day) {
+    return withoutFirst().startHold(day);
   }
 
   /** The queue without its first reservation, and not held. */

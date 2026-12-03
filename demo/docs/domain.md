@@ -29,6 +29,11 @@ Facts about the library that the code does not show, or shows badly.
   dates. When the queue empties, the book is available to everybody. An expired reservation does
   not count toward the limit of 3, and the member can reserve the book again at the back of the
   queue.
+- **Cancelled reservation**: a member can cancel their reservation at any time. A waiting
+  reservation is just removed; the order of the others does not change. If the reservation holds
+  the book, the hold passes to the next member for the 3 opening days after the cancel date
+  (cancelled on Monday: held Tuesday, Wednesday and Thursday). If the queue is now empty, the book
+  is available to everybody. A cancelled reservation does not count toward the limit of 3.
 
 ## Rules for all amounts of money
 

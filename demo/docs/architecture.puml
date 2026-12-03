@@ -15,6 +15,7 @@ package "application" {
     interface FindLoanUseCase
     interface ReserveBookUseCase
     interface ListReservationsUseCase
+    interface CancelReservationUseCase
     class ReservationListing <<record>>
   }
   package "service" {
@@ -41,6 +42,7 @@ package "domain" {
   class DuplicateReservationException
   class ReservationLimitException
   class BookReservedException
+  class NoReservationException
   class OpeningDays
 }
 
@@ -63,8 +65,10 @@ LoanService ..> Loan
 InMemoryLoanRepository ..|> LoanRepository
 LibraryCli ..> ReserveBookUseCase
 LibraryCli ..> ListReservationsUseCase
+LibraryCli ..> CancelReservationUseCase
 ReservationService ..|> ReserveBookUseCase
 ReservationService ..|> ListReservationsUseCase
+ReservationService ..|> CancelReservationUseCase
 ReservationService ..> ReservationRepository
 ReservationService ..> LoanRepository : reads open loans
 ReservationService ..> ReservationQueue
@@ -81,6 +85,7 @@ OwnLoanReservationException --|> LibraryException
 DuplicateReservationException --|> LibraryException
 ReservationLimitException --|> LibraryException
 BookReservedException --|> LibraryException
+NoReservationException --|> LibraryException
 Loan *-- BookId
 Loan *-- MemberId
 Main ..> LibraryCli : wires
