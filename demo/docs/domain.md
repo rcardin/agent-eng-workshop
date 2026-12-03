@@ -23,6 +23,12 @@ Facts about the library that the code does not show, or shows badly.
   member can borrow the book; the borrow fulfils their reservation and the next member becomes
   first. Other members can still reserve a held book. A book returned with an empty queue is not
   held.
+- **Expired hold**: a hold that the member did not claim by its last day. On the next day their
+  reservation is gone and the book is held for the next member for the 3 opening days after the
+  last day of the expired hold. Several holds can expire in a row; the result depends only on the
+  dates. When the queue empties, the book is available to everybody. An expired reservation does
+  not count toward the limit of 3, and the member can reserve the book again at the back of the
+  queue.
 
 ## Rules for all amounts of money
 

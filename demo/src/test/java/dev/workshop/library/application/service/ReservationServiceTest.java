@@ -37,6 +37,7 @@ class ReservationServiceTest {
   private static final MemberId ALICE = new MemberId("alice");
   private static final MemberId BOB = new MemberId("bob");
   private static final MemberId CAROL = new MemberId("carol");
+  private static final MemberId DAN = new MemberId("dan");
   private static final BookId B2 = new BookId("B2");
   private static final BookId B3 = new BookId("B3");
   private static final BookId B4 = new BookId("B4");
@@ -299,6 +300,158 @@ class ReservationServiceTest {
         .extracting(Reservation::memberId)
         .containsExactly(BOB, CAROL);
     assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 12));
+  }
+
+  @Test
+  void onTheNextOpeningDayAfterTheHoldTheNextMemberHoldsTheBook() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(LocalDate.of(2030, 3, 13));
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).extracting(Reservation::memberId).containsExactly(CAROL);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 15));
+  }
+
+  @Test
+  void afterTheHoldExpiresTheFormerHolderCannotBorrowTheBookHeldForTheNextMember() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(LocalDate.of(2030, 3, 13));
+
+    assertThatThrownBy(() -> borrow.borrow(BOOK, BOB))
+        .isInstanceOf(BookReservedException.class)
+        .hasMessage("Book B1 is reserved for another member");
+    assertThat(borrow.borrow(BOOK, CAROL).getMemberId()).isEqualTo(CAROL);
+  }
+
+  @Test
+  void anExpiredReservationDoesNotCountTowardTheLimit() {
+    borrowAll(BOOK, B2, B3, B4);
+    reserve.reserve(BOOK, BOB);
+    reserve.reserve(B2, BOB);
+    reserve.reserve(B3, BOB);
+    on(FRIDAY);
+    giveBack.returnBook(BOOK);
+
+    on(LocalDate.of(2030, 3, 13));
+    reserve.reserve(B4, BOB);
+
+    assertThat(list.reservations(B4).reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(BOB);
+  }
+
+  @Test
+  void aReservationOnTheLastDayOfItsHoldStillCountsTowardTheLimit() {
+    borrowAll(BOOK, B2, B3, B4);
+    reserve.reserve(BOOK, BOB);
+    reserve.reserve(B2, BOB);
+    reserve.reserve(B3, BOB);
+    on(FRIDAY);
+    giveBack.returnBook(BOOK);
+
+    on(LocalDate.of(2030, 3, 12));
+
+    assertThatThrownBy(() -> reserve.reserve(B4, BOB))
+        .isInstanceOf(ReservationLimitException.class);
+  }
+
+  @Test
+  void aMemberWhoseReservationExpiredCanReserveAgainAndJoinsTheBackOfTheQueue() {
+    returnedOnFridayWithQueue(BOB, CAROL);
+
+    on(LocalDate.of(2030, 3, 13));
+    reserve.reserve(BOOK, BOB);
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(CAROL, BOB);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 15));
+  }
+
+  @Test
+  void whenTheLastReservationExpiresTheBookIsAvailableToEverybody() {
+    returnedOnFridayWithQueue(BOB);
+
+    on(LocalDate.of(2030, 3, 13));
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).isEmpty();
+    assertThat(listing.heldUntil()).isEmpty();
+    assertThatThrownBy(() -> reserve.reserve(BOOK, CAROL))
+        .isInstanceOf(BookAvailableException.class);
+    assertThat(borrow.borrow(BOOK, CAROL).getMemberId()).isEqualTo(CAROL);
+  }
+
+  @Test
+  void theFormerHolderCanBorrowTheBookOnceTheQueueIsEmpty() {
+    returnedOnFridayWithQueue(BOB);
+
+    on(LocalDate.of(2030, 3, 13));
+
+    assertThat(borrow.borrow(BOOK, BOB).getMemberId()).isEqualTo(BOB);
+  }
+
+  @Test
+  void aHoldThatPassesOnASaturdayLastsUntilTheThirdOpeningDayAfterTheSunday() {
+    returnedOnSaturdayWithQueue(BOB, CAROL, DAN);
+
+    on(LocalDate.of(2030, 3, 16));
+    assertThat(list.reservations(BOOK).heldUntil()).contains(LocalDate.of(2030, 3, 16));
+
+    on(LocalDate.of(2030, 3, 17));
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).extracting(Reservation::memberId).containsExactly(DAN);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 20));
+  }
+
+  @Test
+  void severalHoldsExpireInARowWhenNobodyTouchesTheBook() {
+    returnedOnSaturdayWithQueue(BOB, CAROL, DAN);
+
+    on(LocalDate.of(2030, 3, 20));
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations()).extracting(Reservation::memberId).containsExactly(DAN);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 20));
+  }
+
+  @Test
+  void theHoldsDependOnlyOnTheDatesNotOnWhenTheSystemIsUsed() {
+    returnedOnSaturdayWithQueue(BOB, CAROL, DAN);
+
+    on(LocalDate.of(2030, 3, 14));
+    list.reservations(BOOK);
+    on(LocalDate.of(2030, 3, 15));
+    reserve.reserve(BOOK, ALICE);
+    on(LocalDate.of(2030, 3, 20));
+
+    ReservationListing listing = list.reservations(BOOK);
+    assertThat(listing.reservations())
+        .extracting(Reservation::memberId)
+        .containsExactly(DAN, ALICE);
+    assertThat(listing.heldUntil()).contains(LocalDate.of(2030, 3, 20));
+  }
+
+  @Test
+  void theDayAfterTheLastHoldExpiresTheBookIsAvailable() {
+    returnedOnSaturdayWithQueue(BOB, CAROL, DAN);
+
+    on(LocalDate.of(2030, 3, 21));
+
+    assertThat(list.reservations(BOOK).reservations()).isEmpty();
+    assertThat(borrow.borrow(BOOK, BOB).getMemberId()).isEqualTo(BOB);
+  }
+
+  private void returnedOnSaturdayWithQueue(MemberId... members) {
+    borrow.borrow(BOOK, ALICE);
+    for (MemberId member : members) {
+      reserve.reserve(BOOK, member);
+    }
+    on(SATURDAY);
+    giveBack.returnBook(BOOK);
   }
 
   private void returnedOnFridayWithQueue(MemberId... members) {

@@ -79,6 +79,29 @@ public record ReservationQueue(
         bookId, reservations.subList(1, reservations.size()), Optional.empty());
   }
 
+  /**
+   * The queue as it is today. Each hold that ended before today has expired: its reservation is
+   * removed and the hold passes to the next member, from the last day of the expired hold. Several
+   * holds can expire in a row; the result depends only on the dates.
+   */
+  public ReservationQueue advance(LocalDate today) {
+    ReservationQueue queue = this;
+    while (queue.holdHasExpiredOn(today)) {
+      queue = queue.passHold();
+    }
+    return queue;
+  }
+
+  private boolean holdHasExpiredOn(LocalDate today) {
+    return heldUntil().filter(today::isAfter).isPresent();
+  }
+
+  private ReservationQueue passHold() {
+    return new ReservationQueue(
+            bookId, reservations.subList(1, reservations.size()), Optional.empty())
+        .startHold(heldUntil().orElseThrow());
+  }
+
   /** The last day of the current hold, empty if the book is not held. */
   public Optional<LocalDate> heldUntil() {
     return holdStart.map(OpeningDays::lastDayOfHold);

@@ -31,28 +31,36 @@ public class ReservationService
   @Override
   public Reservation reserve(BookId bookId, MemberId memberId) {
     Optional<MemberId> borrower = loans.findOpenByBook(bookId).map(Loan::getMemberId);
-    int activeReservations = reservations.findByMember(memberId).size();
-    ReservationQueue queue =
-        reservations
-            .findByBook(bookId)
-            .reserve(memberId, borrower, activeReservations, LocalDate.now(clock));
+    LocalDate today = LocalDate.now(clock);
+    int activeReservations =
+        (int)
+            reservations.findByMember(memberId).stream()
+                .map(queue -> queue.advance(today))
+                .filter(queue -> queue.hasReservationOf(memberId))
+                .count();
+    ReservationQueue queue = current(bookId).reserve(memberId, borrower, activeReservations, today);
     reservations.save(queue);
     return queue.last();
   }
 
   @Override
   public ReservationListing reservations(BookId bookId) {
-    ReservationQueue queue = reservations.findByBook(bookId);
+    ReservationQueue queue = current(bookId);
     return new ReservationListing(queue.reservations(), queue.heldUntil());
   }
 
   @Override
   public void beforeBorrow(BookId bookId, MemberId memberId) {
-    reservations.save(reservations.findByBook(bookId).borrowBy(memberId));
+    reservations.save(current(bookId).borrowBy(memberId));
   }
 
   @Override
   public void afterReturn(BookId bookId) {
-    reservations.save(reservations.findByBook(bookId).startHold(LocalDate.now(clock)));
+    reservations.save(current(bookId).startHold(LocalDate.now(clock)));
+  }
+
+  /** The queue of the book as it is today, with the expired holds removed. */
+  private ReservationQueue current(BookId bookId) {
+    return reservations.findByBook(bookId).advance(LocalDate.now(clock));
   }
 }
