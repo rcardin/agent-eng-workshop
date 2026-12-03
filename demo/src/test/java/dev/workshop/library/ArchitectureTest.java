@@ -10,6 +10,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import java.math.BigDecimal;
 
 /**
  * The target architecture and the conventions for new code, as executable rules.
@@ -101,7 +102,7 @@ class ArchitectureTest {
                       + " Fix: use a record, and return a new value in place of a change"));
 
   @ArchTest
-  static final ArchRule MONEY_IS_NOT_A_FLOATING_POINT_RESULT =
+  static final ArchRule MONEY_IS_A_NUMBER_OF_CENTS_IN_RESULTS =
       noMethods()
           .that()
           .areDeclaredInClassesThat()
@@ -110,10 +111,12 @@ class ArchitectureTest {
           .haveRawReturnType(double.class)
           .orShould()
           .haveRawReturnType(float.class)
+          .orShould()
+          .haveRawReturnType(BigDecimal.class)
           .because("an amount of money is a long number of euro cents. Fix: use long cents");
 
   @ArchTest
-  static final ArchRule MONEY_IS_NOT_A_FLOATING_POINT_FIELD =
+  static final ArchRule MONEY_IS_A_NUMBER_OF_CENTS_IN_FIELDS =
       noFields()
           .that()
           .areDeclaredInClassesThat()
@@ -122,5 +125,7 @@ class ArchitectureTest {
           .haveRawType(double.class)
           .orShould()
           .haveRawType(float.class)
+          .orShould()
+          .haveRawType(BigDecimal.class)
           .because("an amount of money is a long number of euro cents. Fix: use long cents");
 }
