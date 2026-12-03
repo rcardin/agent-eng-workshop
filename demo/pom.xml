@@ -14,6 +14,13 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.14.5</junit.version>
     <assertj.version>3.27.7</assertj.version>
+    <archunit.version>1.5.1</archunit.version>
+    <jacoco.version>0.8.16</jacoco.version>
+    <pmd.version>7.30.0</pmd.version>
+    <pitest.version>1.30.2</pitest.version>
+    <!-- Sensor thresholds -->
+    <crap.threshold>8</crap.threshold>
+    <mutation.threshold>100</mutation.threshold>
   </properties>
 
   <dependencyManagement>
@@ -40,6 +47,12 @@
       <version>${assertj.version}</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <version>${archunit.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -59,4 +72,150 @@
     </pluginManagement>
   </build>
 
+  <profiles>
+    <!-- The quality gate: mvn -Pgate verify (or ./gate.sh). -->
+    <profile>
+      <id>gate</id>
+      <build>
+        <plugins>
+          <!-- 1. Format -->
+          <plugin>
+            <groupId>com.diffplug.spotless</groupId>
+            <artifactId>spotless-maven-plugin</artifactId>
+            <version>3.12.0</version>
+            <configuration>
+              <java>
+                <googleJavaFormat/>
+              </java>
+            </configuration>
+            <executions>
+              <execution>
+                <id>format-check</id>
+                <phase>validate</phase>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- 2. Tests and 3. architecture rules run in the test phase (Surefire). -->
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>${jacoco.version}</version>
+            <executions>
+              <execution>
+                <id>coverage-agent</id>
+                <goals>
+                  <goal>prepare-agent</goal>
+                </goals>
+              </execution>
+              <execution>
+                <id>coverage-report</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>report</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- Lint -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-pmd-plugin</artifactId>
+            <version>3.28.0</version>
+            <!-- The plugin ships PMD 7.17. A newer PMD reads the classes of newer JDKs. -->
+            <dependencies>
+              <dependency>
+                <groupId>net.sourceforge.pmd</groupId>
+                <artifactId>pmd-core</artifactId>
+                <version>${pmd.version}</version>
+              </dependency>
+              <dependency>
+                <groupId>net.sourceforge.pmd</groupId>
+                <artifactId>pmd-java</artifactId>
+                <version>${pmd.version}</version>
+              </dependency>
+            </dependencies>
+            <configuration>
+              <rulesets>
+                <ruleset>${project.basedir}/config/pmd-ruleset.xml</ruleset>
+              </rulesets>
+              <printFailingErrors>true</printFailingErrors>
+              <linkXRef>false</linkXRef>
+            </configuration>
+            <executions>
+              <execution>
+                <id>lint</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- 4. CRAP threshold per method, from the JaCoCo report -->
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.8.0</version>
+            <executions>
+              <execution>
+                <id>crap</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>java</executable>
+                  <arguments>
+                    <argument>${project.basedir}/scripts/Crap.java</argument>
+                    <argument>${project.build.directory}/site/jacoco/jacoco.xml</argument>
+                    <argument>${crap.threshold}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- 5. Mutation testing -->
+          <plugin>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-maven</artifactId>
+            <version>${pitest.version}</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-junit5-plugin</artifactId>
+                <version>1.2.3</version>
+              </dependency>
+            </dependencies>
+            <configuration>
+              <targetClasses>
+                <param>dev.workshop.library.domain.*</param>
+                <param>dev.workshop.library.application.*</param>
+              </targetClasses>
+              <excludedTestClasses>
+                <param>dev.workshop.library.ArchitectureTest</param>
+              </excludedTestClasses>
+              <mutationThreshold>${mutation.threshold}</mutationThreshold>
+              <outputFormats>
+                <param>HTML</param>
+                <param>XML</param>
+              </outputFormats>
+              <threads>4</threads>
+            </configuration>
+            <executions>
+              <execution>
+                <id>mutation</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>mutationCoverage</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

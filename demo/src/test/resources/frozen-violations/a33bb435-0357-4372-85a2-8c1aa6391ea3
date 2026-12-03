@@ -1,0 +1,1 @@
+Method <dev.workshop.library.application.service.LoanService.borrow(dev.workshop.library.domain.BookId, dev.workshop.library.domain.MemberId)> calls method <dev.workshop.library.adapter.out.memory.MemberDirectory.categoryOf(java.lang.String)> in (LoanService.java:29)
