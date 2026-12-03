@@ -4,15 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.workshop.library.adapter.out.memory.InMemoryLoanRepository;
+import dev.workshop.library.adapter.out.memory.MemberDirectory;
 import dev.workshop.library.domain.BookAlreadyOnLoanException;
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.Loan;
 import dev.workshop.library.domain.LoanNotFoundException;
 import dev.workshop.library.domain.MemberId;
-import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class LoanServiceTest {
@@ -21,20 +21,47 @@ class LoanServiceTest {
   private static final MemberId ALICE = new MemberId("alice");
   private static final MemberId BOB = new MemberId("bob");
 
-  private final InMemoryLoanRepository loans = new InMemoryLoanRepository();
-  private final Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC);
-  private final LoanService service = new LoanService(loans, clock);
+  private int saves;
+  private final InMemoryLoanRepository loans =
+      new InMemoryLoanRepository() {
+        @Override
+        public void save(Loan loan) {
+          saves++;
+          super.save(loan);
+        }
+      };
+  private final LoanService service = new LoanService(loans);
 
-  @Test
-  void borrowingAFreeBookStartsALoanFromToday() {
-    Loan loan = service.borrow(BOOK, ALICE);
+  @BeforeEach
+  void setUp() {
+    Today.fix(LocalDate.of(2030, 3, 4));
+    MemberDirectory.register("bob", "STAFF");
+  }
 
-    assertThat(loan).isEqualTo(new Loan(BOOK, ALICE, LocalDate.of(2026, 12, 15), false));
-    assertThat(loans.findOpenByBook(BOOK)).contains(loan);
+  @AfterEach
+  void tearDown() {
+    Today.reset();
+    MemberDirectory.clear();
   }
 
   @Test
-  void aBookOnLoanCannotBeBorrowedAgain() {
+  void testBorrow() {
+    Loan loan = service.borrow(BOOK, ALICE);
+
+    assertThat(loan.getBookId()).isEqualTo(BOOK);
+    assertThat(loan.getMemberId()).isEqualTo(ALICE);
+    assertThat(loan.getDueDate()).isEqualTo(LocalDate.of(2030, 3, 18));
+    assertThat(loan.isReturned()).isFalse();
+    assertThat(service.findOpenLoan(BOOK)).containsSame(loan);
+  }
+
+  @Test
+  void testBorrowStaff() {
+    assertThat(service.borrow(BOOK, BOB).getDueDate()).isEqualTo(LocalDate.of(2030, 4, 1));
+  }
+
+  @Test
+  void testBorrowTwice() {
     service.borrow(BOOK, ALICE);
 
     assertThatThrownBy(() -> service.borrow(BOOK, BOB))
@@ -43,16 +70,18 @@ class LoanServiceTest {
   }
 
   @Test
-  void aReturnedBookCanBeBorrowedAgain() {
-    service.borrow(BOOK, ALICE);
+  void testReturn() {
+    Loan loan = service.borrow(BOOK, ALICE);
     service.returnBook(BOOK);
 
-    assertThat(loans.findOpenByBook(BOOK)).isEmpty();
-    assertThat(service.borrow(BOOK, BOB).memberId()).isEqualTo(BOB);
+    assertThat(loan.isReturned()).isTrue();
+    assertThat(saves).isEqualTo(2);
+    assertThat(service.findOpenLoan(BOOK)).isEmpty();
+    assertThat(service.borrow(BOOK, BOB).getMemberId()).isEqualTo(BOB);
   }
 
   @Test
-  void aBookThatIsNotOnLoanCannotBeReturned() {
+  void testReturnNotOnLoan() {
     assertThatThrownBy(() -> service.returnBook(BOOK))
         .isInstanceOf(LoanNotFoundException.class)
         .hasMessage("Book B1 is not on loan");
