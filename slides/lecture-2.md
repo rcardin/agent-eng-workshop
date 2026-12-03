@@ -241,48 +241,47 @@ Give the loop tasks that a check can decide. Keep the others for a session with 
 <div>
 
 ```js
-export const meta = {
-  name: 'implement-tickets',
-  description: 'Implement each ticket, then review it',
-  phases: [{ title: 'Implement' }, { title: 'Review' }],
+const queue = await agent('List the open issues with the label ' +
+  '`ready-for-agent` [...] say if the branch has a commit for it',
+  { phase: 'Queue', schema: TICKETS })
+const open = new Map(queue.tickets.filter((t) => !t.committed)
+                                  .map((t) => [t.number, t]))
+while (open.size > 0 && /* at most 6 tickets */) {
+  const next = [...open.values()]
+    .sort((a, b) => a.number - b.number)
+    .find((t) => t.blockedBy.every((b) => !open.has(b)))
+  if (!next) break
+  const work = await agent(`Implement GitHub issue #${next.number}
+    [...] follow .claude/skills/implement/SKILL.md [...]`,
+    { phase: 'Implement', schema: WORK })
+  const gate = await agent('Run `./gate.sh` in the `demo` folder. ' +
+    'Do not change any file. [...]', { phase: 'Gate', schema: GATE })
+  if (!work.committed || !gate.green) break  // a person must look
+  open.delete(next.number)
 }
-
-for (const ticket of args.tickets) {
-  await agent(`Implement issue #${ticket}, test first.
-               Run ./gate.sh before you stop.`,
-              { label: `impl:${ticket}`, phase: 'Implement' })
-
-  const reviews = await parallel([
-    () => agent(`Review the diff against CLAUDE.md`,
-                { label: 'standards', phase: 'Review' }),
-    () => agent(`Review the diff against issue #${ticket}`,
-                { label: 'spec', phase: 'Review' }),
-  ])
-  // one more agent fixes the findings
-}
+await agent('Push the current branch [...] open a pull request ' +
+  '[...] Do not merge', { phase: 'Pull request', schema: PR })
 ```
 
-<p class="cap"><code>.claude/workflows/implement-tickets.js</code>, a sketch for demo 2.</p>
+<p class="cap">The script of demo 2, shortened: <code>[...]</code> marks a cut.</p>
 
 </div>
 <div>
 
 - A **workflow** is a script. Plain JavaScript.
 - `agent()` starts one agent with its own context.
-- `parallel()` runs agents at the same time.
-- `pipeline()` sends each item through stages.
-- `phase()` and `meta` give names to the steps.
+- A **schema** makes the answer of an agent a typed value.
+- `parallel()` and `pipeline()` run agents at the same time. This script does not use them.
+- `phase()` gives names to the steps.
 
 <div class="note">
 
-The control flow is **code**. The model does not decide the order of the steps. It decides only inside each step.
+The control flow is **code**. The order of the tickets and the stop condition are JavaScript. The model decides only inside each step.
 
 </div>
 
 </div>
 </div>
-
-<!-- TODO demo 2: replace this sketch with the script that the rehearsal used. -->
 
 ---
 
@@ -293,7 +292,7 @@ The control flow is **code**. The model does not decide the order of the steps. 
 
 Patterns that you know:
 
-- **Pipes and Filters.** Each agent reads the output of the step before it.
+- **Pipes and Filters.** Each agent works on the output of the step before it: the commits in the repository.
 - **Mediator.** The script is the only part that knows all the agents. The agents do not talk to each other.
 
 <div class="note">
@@ -307,7 +306,7 @@ Many graphs at the same time: a factory.
 </div>
 <div>
 
-![UML activity diagram of the workflow. While there is a next ticket: one agent implements the ticket test first, then two agents review in parallel, one against the standards and one against the spec. If there are findings, one more agent fixes them. At the end, open the pull request. h:520](assets/workflow.svg)
+![UML activity diagram of the workflow. One agent reads the queue. While there is a ticket with no commit and no open blocker: one agent implements the ticket in a new context, then a second agent runs the gate and changes no file. If there is no commit or the gate is red, the workflow stops. At the end one agent opens the pull request for the review of a person. h:520](assets/workflow.svg)
 
 </div>
 </div>
@@ -696,7 +695,7 @@ The two ways write a spec. They differ in who asks, what stays, and how much you
 
 </div>
 
-<p class="src">Our comparison, from the sources of the four slides before this one. Pocock states his position against "specs to code" in his talk at AI Engineer Europe 2026.</p>
+<p class="src">Our comparison, from the sources of the four slides before this one. "Who owns the process": the README of mattpocock/skills, quoted two slides before.</p>
 
 ---
 
@@ -719,8 +718,6 @@ The agents take the construction. The work that stays with you is the work of th
 
 ---
 
-<!-- TODO demo 2 -->
-
 # Demo 2: from a need to a pull request
 
 <div class="cols">
@@ -730,34 +727,73 @@ The agents take the construction. The work that stays with you is the work of th
 
 ```text
 A member wants to reserve a book
-that is on loan.
+that is on loan, to get it when
+it comes back.
 ```
 
 One sentence. It is not a requirement yet.
 
 ### The code base
 
-The library of demo 1, in the state of run 3: guides, sensors, gate.
+The library of demo 1, in the state of run 3: guides, sensors, gate. Plus seven skills and one workflow script.
 
 </div>
 <div>
 
 ### The steps
 
-1. **Grilling**, live. The teacher answers. About 6 minutes.
-2. **Spec**: `to-spec` writes it as a GitHub issue.
-3. **Tickets**: `to-tickets` makes 3 or 4 issues.
-4. **Workflow**: one agent for each ticket, then review. Recorded, shown at a higher speed.
+1. **Grilling**, live: `/grill-me`. The teacher answers. About 6 minutes.
+2. **Spec**: `/to-spec` writes it as a GitHub issue.
+3. **Tickets**: `/to-tickets` makes 4 issues with their blockers.
+4. **Workflow**: one new agent for each ticket, then the gate. Recorded, shown at a higher speed.
 5. **Pull request**: the person reviews.
 
 </div>
 </div>
 
-<p class="src">Repository: github.com/rcardin/agent-eng-workshop. TODO demo 2: confirm the steps after the rehearsal.</p>
+<p class="src">Repository: github.com/rcardin/agent-eng-workshop. The skills are copies, without changes, from github.com/mattpocock/skills (MIT).</p>
 
 ---
 
-<!-- TODO demo 2 -->
+<!-- _class: small -->
+
+# One question of the grilling
+
+<div class="cols">
+<div>
+
+The agent, round 1:
+
+> "**Q8** - **No limit on reservations per member**: A member can hold any number of reservations, on different books.
+>
+> ➡️ Yes, no limit for now. A limit is a business rule that `docs/domain.md` doesn't mention, so I won't invent one."
+
+The answer of the person:
+
+```text
+Q8 no: a member has at most 3
+active reservations.
+```
+
+</div>
+<div>
+
+- The agent **read the code and the glossary** before it asked.
+- It found a gap and did **not** fill it. It made the gap a question.
+- The recommended answer was reasonable. The person refused it. The rule of 3 was only in the head of the person.
+
+<div class="note">
+
+In round 3 the agent asked a question that we did not prepare: does the day of the return count in the 3 opening days of a hold?
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Rehearsal of 3 December 2026, session log of round 1 and round 3. The question is quoted without the emoji that starts it.</p>
+
+---
 
 # What to watch
 
@@ -781,8 +817,8 @@ The library of demo 1, in the state of run 3: guides, sensors, gate.
 ### In the workflow
 
 - Does each ticket start with a new context?
-- When is the gate red? Who reads the failure?
-- What does the reviewer agent find?
+- Who runs the gate after each ticket?
+- Where is the state of the loop?
 
 ### In the pull request
 
@@ -796,63 +832,61 @@ Make a prediction: how many questions before the first line of code?
 
 ---
 
-<!-- TODO demo 2 -->
 <!-- _class: tight -->
 
 # What we measured in the rehearsal
 
-| Step | What we count | Result |
-|---|---|---|
-| Grilling | Questions, decisions, minutes | TODO |
-| Spec | Lines of the issue | TODO |
-| Tickets | Number, and which block which | TODO |
-| Workflow | Agents, gate failures, minutes, USD | TODO |
-| Review agents | Findings, and how many were real | TODO |
-| Pull request | Changed lines that the person reads | TODO |
-| Domain | A rule that no sensor checks | TODO |
+| Step | Result |
+|---|---|
+| Grilling | 3 rounds, **24 questions**. About 25 seconds of agent time for each round |
+| Spec | Issue #1: 28 user stories, 108 lines. The agent asked to confirm the test seams first |
+| Tickets | Issues #2 to #5: 4 vertical slices, 8 to 12 acceptance criteria each. #3 waits for #2, #4 and #5 wait for #3 |
+| Cost of the three steps | 0.83 USD |
+| Workflow, run 1 | #2 and #3 done, about 4 minutes each. Then the session stopped: 2.84 USD |
+| Workflow, run 2 | #4 and #5 done, pull request #6 opened: 1.92 USD |
+| Final gate, run by us | `GATE: OK`. 60 tests, 70 of 70 mutants killed, worst CRAP score 7.0 |
+| Pull request | Open, not merged. 505 new lines of code, 784 new lines of tests |
 
-<div class="note">
-
-TODO demo 2: fill this table from the rehearsal. Do not show it before.
-
-</div>
-
-<p class="src">TODO demo 2: date, model and configuration of the rehearsal.</p>
+<p class="src">3 December 2026, Claude Opus 5.5, isolated configuration, one run: a single sample. The answers came from a script that the teacher approved before; in round 3 they accepted the recommendations of the agent. Issues and pull request: github.com/rcardin/agent-eng-workshop/issues/1 and /pull/6.</p>
 
 ---
 
-<!-- TODO demo 2 -->
+<!-- _class: small -->
 
 # What the demo shows
 
 <div class="cols">
 <div>
 
-Each ring was in the demo:
+### The questions carry the decisions
 
-- **Prompt**: one sentence of need
-- **Context and harness**: the repository of run 3
-- **Loop**: one ticket, one new context
-- **Graph**: the workflow script
-- **Lifecycle**: grilling before, review after
+24 questions before the first line of code. The person made each decision of the domain. One decision of design was given to the agent: it stated its choice and waited.
+
+### The loop stopped, and that was useful
+
+Run 1 stopped after 10 minutes: a limit of the mode without a screen. A second run would do #2 and #3 again. The fix: the queue reads the commit messages and goes on from #4.
 
 </div>
 <div>
 
-Where the person was:
+### The gate is not a report
 
-- At the start: the **decisions** of the grilling
-- In the middle: the approval of the tickets
-- At the end: the **review** of the pull request
+A second agent ran the gate after each ticket. Then we ran it. No file of the harness changed.
 
-<div class="note">
+### The last gate is a person
 
-TODO demo 2: add the lessons that the rehearsal gives. Do not write them before.
+The pull request waits. Legacy `LoanService` changed in two places, through a new port. Three tests name the Sunday rule. Is the feature **right**? Only the review can say.
+
+<div class="fix">
+
+The state of a loop is in Git and in the tracker, not in a context window.
 
 </div>
 
 </div>
 </div>
+
+<p class="src">Rehearsal of 3 December 2026. The logs do not show the steps inside each ticket, thus we do not count the red gates inside a ticket.</p>
 
 ---
 
