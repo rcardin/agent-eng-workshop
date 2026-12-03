@@ -44,7 +44,8 @@ phase('Queue')
 const queue = await agent(
   'List the open GitHub issues of this repository that have the label `ready-for-agent`. ' +
     'For each one give its number, its title and the numbers of the issues that block it ' +
-    '(native dependencies, or a "Blocked by" section in the body). Do not change anything.',
+    '(native dependencies, or a "Blocked by" section in the body). Leave out a spec: an issue that ' +
+    'is the parent of other issues is not a ticket. Do not change anything.',
   { label: 'read the queue', phase: 'Queue', schema: TICKETS, effort: 'low' },
 )
 
