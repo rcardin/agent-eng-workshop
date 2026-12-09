@@ -62,7 +62,7 @@ the worktrees in a sibling folder, `../<repository>-runs`.
 
 The QR code on the last slide of each lecture points to this repository. To make it again:
 
-    npx qrcode -t svg -e Q -q 4 -d 232634ff -l c6d0f5ff -o slides/assets/repo-qr.svg https://github.com/rcardin/agent-eng-workshop
+    npx qrcode -t svg -e Q -q 4 -d 1d1d1dff -l ffffffff -o slides/assets/repo-qr.svg https://github.com/rcardin/agent-eng-workshop
 
 ## Licenses and credits
 
@@ -70,5 +70,5 @@ The QR code on the last slide of each lecture points to this repository. To make
 - Slides: CC BY 4.0, see `slides/LICENSE.md`.
 - The skills in `demo/.claude/skills/` on the branch `demo-2-start` are copied without changes
   from [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, copyright Matt Pocock.
-- The slide theme uses the [Catppuccin](https://catppuccin.com) Frappé palette, MIT License.
+- The slide theme uses the colours of the website of the University of Padua, [unipd.it](https://www.unipd.it).
 - The sources of each claim are in the bibliography slides of each lecture.

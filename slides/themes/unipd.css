@@ -1,0 +1,227 @@
+/* @theme unipd */
+/* Light theme for Marp in the colours of the website of the University of Padua (unipd.it). */
+
+@import 'default';
+
+:root {
+  /* The red scale of unipd.it */
+  --red-100: #75000f;
+  --red-80: #9b0014;
+  --red-60: #b94c5a;
+  --red-40: #cd8089;
+  --red-20: #e1b3b9;
+  --red-5: #f8e8ec;
+  /* Accents of unipd.it that are dark enough for text on white */
+  --blue: #23547a;
+  --purple: #6b126f;
+  --success: #2e7d32;
+  --error: #d32f2f;
+  --warning: #ffb73a;
+  /* Light tints, for fills below black text */
+  --tint-green: #aed0b0;
+  --tint-gold: #ffc96b;
+  --tint-red: #ff8f8f;
+  /* Neutrals */
+  --white: #ffffff;
+  --grey-5: #f4f4f4;
+  --grey-10: #e8e8e8;
+  --grey-20: #d2d2d1;
+  --grey-40: #a5a5a4;
+  --grey-70: #5f5f5e;
+  --grey-80: #4a4a49;
+  --black: #1d1d1d;
+}
+
+section {
+  background: var(--white);
+  color: var(--black);
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 28px;
+  line-height: 1.45;
+  padding: 56px 72px 64px;
+  place-content: normal;
+  justify-content: flex-start !important;
+}
+
+h1, h2, h3, h4 {
+  color: var(--red-100);
+  border: none;
+  margin: 0 0 0.55em;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: 1.55em; color: var(--red-80); }
+h2 { font-size: 1.15em; color: var(--red-100); }
+h3 { font-size: 1em; color: var(--blue); }
+
+strong { color: var(--red-80); font-weight: 700; }
+em { color: var(--purple); font-style: italic; }
+a { color: var(--blue); text-decoration: underline; }
+ul, ol { padding-left: 1.1em; }
+li { margin: 0.25em 0; }
+li::marker { color: var(--grey-70); }
+hr { border-color: var(--grey-20); }
+
+blockquote {
+  border-left: 6px solid var(--red-80);
+  background: var(--grey-5);
+  color: var(--grey-80);
+  margin: 0.6em 0;
+  padding: 0.5em 1em;
+  border-radius: 0 8px 8px 0;
+}
+blockquote cite, blockquote small { color: var(--grey-70); font-style: normal; }
+
+code {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  background: var(--grey-10);
+  color: var(--blue);
+  border-radius: 6px;
+  padding: 0.08em 0.35em;
+  font-size: 0.85em;
+}
+pre {
+  background: var(--grey-5);
+  border: 1px solid var(--grey-10);
+  border-radius: 10px;
+  padding: 0.8em 1em;
+  font-size: 0.72em;
+  line-height: 1.4;
+}
+pre code { background: transparent; color: var(--black); padding: 0; font-size: 1em; }
+
+/* highlight.js tokens */
+.hljs-comment, .hljs-quote { color: var(--grey-70); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: var(--red-80); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--success); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--purple); }
+.hljs-title, .hljs-section, .hljs-function .hljs-title { color: var(--blue); }
+.hljs-type, .hljs-built_in, .hljs-class .hljs-title { color: var(--red-60); }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable { color: var(--blue); }
+.hljs-meta, .hljs-doctag { color: var(--purple); }
+.hljs-deletion { color: var(--error); }
+.hljs-params, .hljs-punctuation, .hljs-operator { color: var(--black); }
+
+table { border-collapse: collapse; font-size: 0.82em; margin: 0.4em 0; }
+section table tr { background: var(--white) !important; }
+section table tbody tr:nth-child(even) { background: var(--grey-5) !important; }
+th, td { border: 1px solid var(--grey-20); padding: 0.35em 0.7em; background: transparent; color: var(--black); }
+thead th { background: var(--red-5); color: var(--red-100); }
+
+header, footer { color: var(--grey-70); font-size: 0.5em; }
+/* The footer sits under the .src line, on the left margin of the content */
+footer { left: 72px; bottom: 7px; }
+section::after { color: var(--grey-70); font-size: 0.5em; }
+
+img { background: transparent; }
+
+/* Title slide: <!-- _class: lead --> */
+section.lead {
+  justify-content: center;
+  background: var(--red-80);
+  color: var(--white);
+  border-left: 18px solid var(--red-100);
+}
+section.lead h1 { font-size: 2.3em; margin-bottom: 0.15em; color: var(--white); }
+section.lead h2 { color: var(--white); font-weight: 400; font-size: 1.25em; }
+section.lead p { color: var(--red-20); font-size: 0.8em; }
+section.lead footer { color: var(--red-20); }
+
+/* Section divider: <!-- _class: divider --> */
+section.divider { justify-content: center; background: var(--grey-5); }
+section.divider h1 { font-size: 2em; }
+section.divider p { color: var(--grey-80); }
+
+/* Closing statement: <!-- _class: statement --> */
+section.statement { justify-content: center; text-align: center; }
+section.statement h1 { font-size: 1.9em; color: var(--red-80); }
+
+/* Bibliography: <!-- _class: bib --> */
+section.bib { font-size: 18px; line-height: 1.35; }
+section.bib li { margin: 0.12em 0; }
+
+/* Dense slide: <!-- _class: small --> */
+section.small { font-size: 23px; }
+
+/* Slide that is a few lines too tall: <!-- _class: compact --> */
+section.compact { font-size: 26px; }
+
+/* Two columns: <div class="cols"> <div>..</div> <div>..</div> </div> */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start; }
+.cols.wide-left { grid-template-columns: 3fr 2fr; }
+.cols.wide-right { grid-template-columns: 2fr 3fr; }
+.cols > div > :first-child { margin-top: 0; }
+
+/* Callouts */
+.fail, .fix, .note {
+  border-radius: 8px;
+  padding: 0.45em 0.9em;
+  margin: 0.5em 0;
+  background: var(--grey-5);
+  border-left: 6px solid var(--grey-40);
+}
+.fail { border-left-color: var(--error); }
+.fix { border-left-color: var(--success); }
+.note { border-left-color: var(--warning); }
+
+/* Small source line at the bottom of a slide */
+.src { font-size: 0.55em; color: var(--grey-70); position: absolute; left: 72px; right: 110px; bottom: 26px; margin: 0; }
+.src a { color: var(--grey-70); }
+
+/* Tag for tool specific slides */
+.tag {
+  display: inline-block;
+  background: var(--red-5);
+  color: var(--red-80);
+  border-radius: 999px;
+  padding: 0.05em 0.8em;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Terminal output that must wrap: <!-- _class: out --> */
+section.out pre { font-size: 18px; }
+
+/* Slide with a large table: <!-- _class: tight --> */
+section.tight { font-size: 24px; }
+section.tight table { font-size: 0.9em; }
+
+/* Sizes that do not change with the slide class: titles and code stay readable */
+section h1 { font-size: 43px; }
+section.lead h1 { font-size: 64px; }
+section.divider h1 { font-size: 56px; }
+section.statement h1 { font-size: 53px; }
+section pre { font-size: 20px; }
+section.out pre { font-size: 18px; }
+
+/* Tables use the full width */
+section table { width: 100%; display: table; }
+
+/* A line that names a file or a command under a code block */
+.cap { font-size: 0.8em; color: var(--grey-80); margin-top: 0.3em; }
+
+/* Empty cells of a table to fill in class */
+td.blank { min-width: 7em; }
+
+.fail > :first-child, .fix > :first-child, .note > :first-child { margin-top: 0; }
+.fail > :last-child, .fix > :last-child, .note > :last-child { margin-bottom: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+/* Three columns, centred: <div class="cols3"> */
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2em; text-align: center; }
+.cols3 p { margin: 0.2em 0; }
+
+section.lead, section.divider, section.statement { align-content: center; }
+
+/* Smart zone and dumb zone of the context window */
+.zones { display: grid; grid-template-columns: 2fr 3fr; border-radius: 8px; overflow: hidden; margin: 0.4em 0 0.15em; font-weight: 700; text-align: center; color: var(--black); }
+.zones .smart { background: var(--tint-green); padding: 0.45em; }
+.zones .dumb { background: linear-gradient(90deg, var(--tint-gold), var(--tint-red)); padding: 0.45em; }
+.zones-scale { position: relative; height: 1.4em; font-size: 0.75em; color: var(--grey-80); margin-bottom: 0.7em; }
+.zones-scale span { position: absolute; top: 0; }
+.zones-scale span:nth-child(1) { left: 0; }
+.zones-scale span:nth-child(2) { left: 40%; transform: translateX(-50%); }
+.zones-scale span:nth-child(3) { right: 0; }

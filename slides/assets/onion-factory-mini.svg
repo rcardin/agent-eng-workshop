@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="t d" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
   <title id="t">Onion model with the factory layer highlighted</title>
   <desc id="d">Concentric layers, from the centre to the outside: LLM, prompt engineering, context engineering, harness engineering, loop engineering, software factory, AI native lifecycle.</desc>
-  <circle cx="360" cy="360" r="340" fill="#373d4a" stroke="#657b64" stroke-width="4"/>
-  <circle cx="360" cy="360" r="290" fill="#8caaee" stroke="#8caaee" stroke-width="4"/>
-  <circle cx="360" cy="360" r="240" fill="#353d4d" stroke="#54777c" stroke-width="4"/>
-  <circle cx="360" cy="360" r="190" fill="#393a50" stroke="#75648e" stroke-width="4"/>
-  <circle cx="360" cy="360" r="140" fill="#3c3c4f" stroke="#886f8d" stroke-width="4"/>
-  <circle cx="360" cy="360" r="90" fill="#3b3a49" stroke="#86645c" stroke-width="4"/>
-  <circle cx="360" cy="360" r="42" fill="#393d51" stroke="#747a95" stroke-width="4"/>
+  <circle cx="360" cy="360" r="340" fill="#f2f7f3" stroke="#82b184" stroke-width="4"/>
+  <circle cx="360" cy="360" r="290" fill="#23547a" stroke="#23547a" stroke-width="4"/>
+  <circle cx="360" cy="360" r="240" fill="#f0f7f6" stroke="#66afa6" stroke-width="4"/>
+  <circle cx="360" cy="360" r="190" fill="#f6f1f6" stroke="#a671a9" stroke-width="4"/>
+  <circle cx="360" cy="360" r="140" fill="#fbf4f5" stroke="#d5949c" stroke-width="4"/>
+  <circle cx="360" cy="360" r="90" fill="#fbf5f1" stroke="#d3986f" stroke-width="4"/>
+  <circle cx="360" cy="360" r="42" fill="#f9f0f1" stroke="#c36672" stroke-width="4"/>
 </svg>

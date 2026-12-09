@@ -1,5 +1,5 @@
 @startuml architecture-slide
-!include frappe.iuml
+!include unipd.iuml
 skinparam defaultFontSize 20
 skinparam nodesep 30
 skinparam ranksep 44
@@ -7,8 +7,8 @@ hide empty members
 hide circle
 hide stereotype
 skinparam class {
-  BorderColor<<legacy>> #e5c890
-  FontColor<<legacy>> #e5c890
+  BorderColor<<legacy>> #6B126F
+  FontColor<<legacy>> #6B126F
 }
 
 package "adapter.in.cli" as AIN {
@@ -33,7 +33,7 @@ UC <|.. LoanService
 LoanService ..> LoanRepository
 LoanRepository <|.. Repo
 LoanService ..> Loan
-LibraryCli -[#e78284,dashed,thickness=3]-> Today
-LoanService -[#e78284,dashed,thickness=3]> Today
-LoanService -[#e78284,dashed,thickness=3]-> MemberDirectory
+LibraryCli -[#D32F2F,dashed,thickness=3]-> Today
+LoanService -[#D32F2F,dashed,thickness=3]> Today
+LoanService -[#D32F2F,dashed,thickness=3]-> MemberDirectory
 @enduml

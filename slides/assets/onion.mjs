@@ -1,4 +1,4 @@
-// Generates the onion figure in Catppuccin Frappé colours.
+// Generates the onion figure in the colours of unipd.it, for a white slide.
 // Usage: node slides/assets/onion.mjs
 // Output: onion.svg (all rings tinted), onion-<id>.svg (one ring highlighted) and
 // onion-<id>-mini.svg (one ring highlighted, no labels, for small sizes).
@@ -9,18 +9,19 @@ import { fileURLToPath } from 'node:url';
 
 const out = dirname(fileURLToPath(import.meta.url));
 
-const BASE = '#303446';
-const CRUST = '#232634';
+const BASE = '#ffffff';
+// Text on a highlighted ring.
+const CRUST = '#ffffff';
 
 // Outer to inner.
 const rings = [
-  { id: 'lifecycle', label: 'AI NATIVE LIFECYCLE', r: 340, color: '#a6d189' },
-  { id: 'factory', label: 'SOFTWARE FACTORY', r: 290, color: '#8caaee' },
-  { id: 'loop', label: 'LOOP', r: 240, color: '#81c8be' },
-  { id: 'harness', label: 'HARNESS', r: 190, color: '#ca9ee6' },
-  { id: 'context', label: 'CONTEXT', r: 140, color: '#f4b8e4' },
-  { id: 'prompt', label: 'PROMPT', r: 90, color: '#ef9f76' },
-  { id: 'llm', label: 'LLM', r: 42, color: '#c6d0f5' },
+  { id: 'lifecycle', label: 'AI NATIVE LIFECYCLE', r: 340, color: '#2e7d32' },
+  { id: 'factory', label: 'SOFTWARE FACTORY', r: 290, color: '#23547a' },
+  { id: 'loop', label: 'LOOP', r: 240, color: '#00796b' },
+  { id: 'harness', label: 'HARNESS', r: 190, color: '#6b126f' },
+  { id: 'context', label: 'CONTEXT', r: 140, color: '#b94c5a' },
+  { id: 'prompt', label: 'PROMPT', r: 90, color: '#b5540f' },
+  { id: 'llm', label: 'LLM', r: 42, color: '#9b0014' },
 ];
 
 const hex = (n) => Math.round(n).toString(16).padStart(2, '0');
@@ -43,8 +44,8 @@ function svg(active, mini = false) {
     const on = active === ring.id;
     const dim = active && !on;
     const fill = on ? ring.color : mix(BASE, ring.color, dim ? 0.06 : 0.22);
-    const stroke = dim ? mix(BASE, ring.color, 0.45) : ring.color;
-    const ink = on ? CRUST : dim ? mix(BASE, ring.color, 0.6) : ring.color;
+    const stroke = dim ? mix(BASE, ring.color, 0.6) : ring.color;
+    const ink = on ? CRUST : dim ? mix(BASE, ring.color, 0.85) : ring.color;
     const y = ring.id === 'llm' ? c + 6 : c - ring.r + 31;
     const circle = `  <circle cx="${c}" cy="${c}" r="${ring.r}" fill="${fill}" stroke="${stroke}" stroke-width="${mini ? 4 : 2}"/>`;
     if (mini) return circle;

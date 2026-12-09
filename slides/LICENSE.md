@@ -9,4 +9,4 @@ You may share and adapt the material for any purpose, if you give appropriate cr
 to the license, and say if you made changes.
 
 Quotations from other authors stay under the rights of their authors. The theme uses the
-Catppuccin Frappé palette (MIT License).
+colours of the website of the University of Padua (unipd.it).

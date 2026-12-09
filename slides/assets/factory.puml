@@ -1,17 +1,17 @@
 @startuml factory
-!include frappe.iuml
+!include unipd.iuml
 skinparam defaultFontSize 20
 skinparam ranksep 34
 skinparam nodesep 14
 left to right direction
-rectangle "**Person**\nowns the\nouter loop" as P #303446
+rectangle "**Person**\nowns the\nouter loop" as P #FFFFFF
 rectangle "Queue\nof work" as Q
-rectangle "Loops, each one in a harness" as F #303446 {
+rectangle "Loops, each one in a harness" as F #FFFFFF {
   rectangle "Loop" as L1
   rectangle "Loop" as L2
   rectangle "Loop" as L3
 }
-rectangle "**Review**\n**gate**" as G #303446;line:e5c890;text:e5c890
+rectangle "**Review**\n**gate**" as G #FFFFFF;line:6B126F;text:6B126F
 rectangle "Production" as PR
 Q --> L1
 Q --> L2

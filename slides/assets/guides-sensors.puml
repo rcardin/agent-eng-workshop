@@ -1,5 +1,5 @@
 @startuml guides-sensors
-!include frappe.iuml
+!include unipd.iuml
 skinparam defaultFontSize 20
 skinparam swimlaneTitleFontSize 20
 |Person|

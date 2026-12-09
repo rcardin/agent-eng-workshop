@@ -1,0 +1,51 @@
+' Colours of unipd.it for PlantUML, for a white slide. Include with: !include unipd.iuml
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 15
+skinparam defaultFontColor #1D1D1D
+skinparam ArrowColor #4A4A49
+skinparam ArrowFontColor #4A4A49
+skinparam ArrowThickness 1.4
+skinparam roundCorner 12
+skinparam titleFontColor #75000F
+skinparam activity {
+  BackgroundColor #F4F4F4
+  BorderColor #9B0014
+  FontColor #1D1D1D
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #6B126F
+  DiamondFontColor #6B126F
+  StartColor #2E7D32
+  EndColor #D32F2F
+  BarColor #9B0014
+}
+skinparam swimlane {
+  BorderColor #A5A5A4
+  BorderThickness 1
+  TitleFontColor #75000F
+  TitleFontSize 16
+  TitleFontStyle bold
+}
+skinparam note {
+  BackgroundColor #F8E8EC
+  BorderColor #6B126F
+  FontColor #1D1D1D
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #767675
+  FontColor #75000F
+}
+skinparam class {
+  BackgroundColor #F4F4F4
+  BorderColor #9B0014
+  FontColor #1D1D1D
+  AttributeFontColor #1D1D1D
+  StereotypeFontColor #4A4A49
+}
+skinparam rectangle {
+  BackgroundColor #F4F4F4
+  BorderColor #9B0014
+  FontColor #1D1D1D
+}

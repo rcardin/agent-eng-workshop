@@ -1,6 +1,6 @@
 ---
 marp: true
-theme: frappe
+theme: unipd
 paginate: true
 size: 16:9
 ---

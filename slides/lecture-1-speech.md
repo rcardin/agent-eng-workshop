@@ -195,7 +195,7 @@ C'è un costo, ed è nella nota. L'agente deve sapere che il dettaglio esiste. S
 
 Che cosa mettiamo nel contesto? La documentazione che scrivete per le persone. L'architettura, i diagrammi UML in forma di testo, il glossario, le decisioni di progetto.
 
-A sinistra vedete il diagramma delle classi del progetto di esempio, semplificato. Quattro package, architettura esagonale. Le classi con il bordo giallo sono codice legacy. Le frecce rosse sono dipendenze che l'architettura obiettivo non permette. Il progetto è in migrazione, come molti progetti veri.
+A sinistra vedete il diagramma delle classi del progetto di esempio, semplificato. Quattro package, architettura esagonale. Le classi con il bordo viola sono codice legacy. Le frecce rosse sono dipendenze che l'architettura obiettivo non permette. Il progetto è in migrazione, come molti progetti veri.
 
 Qui c'è un punto importante. Se l'agente legge solo il codice, impara lo stile vecchio, perché è l'esempio più vicino. Il diagramma gli dice dove vogliamo andare.
 

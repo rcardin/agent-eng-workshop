@@ -1,5 +1,5 @@
 // Generates the background of the title slide: small friendly robots at work, manga style,
-// in Catppuccin Frappé colours. The centre and the left side stay free for the title.
+// on the red of unipd.it. The centre and the left side stay free for the title.
 // Usage: node slides/assets/title-bg.mjs
 // Output: title-bg.svg
 
@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 const out = dirname(fileURLToPath(import.meta.url));
 
+// The page is Unipd red. The robots use white and the light tints of unipd.it.
 const C = {
-  crust: '#232634', mantle: '#292c3c', base: '#303446', surface0: '#414559', surface1: '#51576d',
-  surface2: '#626880', overlay1: '#838ba7', text: '#c6d0f5', rosewater: '#f2d5cf', pink: '#f4b8e4',
-  mauve: '#ca9ee6', red: '#e78284', peach: '#ef9f76', yellow: '#e5c890', green: '#a6d189',
-  teal: '#81c8be', sky: '#99d1db', blue: '#8caaee', lavender: '#babbf1',
+  crust: '#9b0014', mantle: '#75000f', base: '#9b0014', surface0: '#86000f', surface1: '#75000f',
+  surface2: '#b94c5a', overlay1: '#a5a5a4', text: '#ffffff', rosewater: '#f2d5cf', pink: '#ddb3b4',
+  mauve: '#d4beec', red: '#ff8f8f', peach: '#ffc96b', yellow: '#e9e995', green: '#aed0b0',
+  teal: '#d4e3f9', sky: '#d4e3f9', blue: '#ffffff', lavender: '#f8e8ec',
 };
 
 const hex = (n) => Math.round(n).toString(16).padStart(2, '0');
@@ -163,8 +164,8 @@ const asker = robot({ x: 905, y: 668, color: C.teal, l: 20, r: 150, len: [24, 70
 
 // 9. The person: the lecturer, calm, with a mug, in control.
 // Shaved head, black glasses, short grey beard, black T-shirt.
-const skin = mix(C.rosewater, C.peach, 0.25);
-const shirt = '#171922';
+const skin = '#f1c8b9';
+const shirt = '#1d1d1d';
 const beard = mix(C.overlay1, skin, 0.15);
 const person = `<g transform="translate(1130,720)">
   <path d="M-88,6 q0,-92 62,-100 h52 q62,8 62,100z" fill="${shirt}" stroke="${C.overlay1}" stroke-width="3" stroke-linejoin="round"/>

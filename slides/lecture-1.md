@@ -1,6 +1,6 @@
 ---
 marp: true
-theme: frappe
+theme: unipd
 paginate: true
 footer: "© 2026 Riccardo Cardin"
 size: 16:9
@@ -488,7 +488,7 @@ The cost: the agent must know that the detail exists. If the index is bad, the d
 <div class="cols wide-right">
 <div>
 
-![Simplified UML class diagram of the demo project. Four packages: inbound adapter, application, outbound adapter, domain. The legacy classes LibraryCli, LoanService, Today, MemberDirectory and Loan have a yellow border. Three red arrows show legacy dependencies that the target architecture does not permit: LibraryCli to Today, LoanService to Today, LoanService to MemberDirectory. h:490](assets/architecture-slide.svg)
+![Simplified UML class diagram of the demo project. Four packages: inbound adapter, application, outbound adapter, domain. The legacy classes LibraryCli, LoanService, Today, MemberDirectory and Loan have a purple border. Three red arrows show legacy dependencies that the target architecture does not permit: LibraryCli to Today, LoanService to Today, LoanService to MemberDirectory. h:490](assets/architecture-slide.svg)
 
 </div>
 <div>
@@ -505,7 +505,7 @@ The agent reads the documents that you write for people: the architecture, **UML
 
 <p class="cap"><code>demo/docs/domain.md</code>: a fact that the code does not show.</p>
 
-**Yellow**: legacy classes. **Red**: dependencies that the target architecture does not permit. The code alone teaches the agent the old style.
+**Purple**: legacy classes. **Red**: dependencies that the target architecture does not permit. The code alone teaches the agent the old style.
 
 <div class="note">
 
