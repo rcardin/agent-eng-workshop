@@ -7,15 +7,15 @@ Testo da dire in aula per `lecture-1.md`. Una sezione per ogni slide. Le righe i
 | Sezione | Slide | Minuti |
 |---|---|---|
 | Apertura, agente, cipolla | da 1 a 5 | 8 |
-| Modello e prompt | da 6 a 9 | 8 |
-| Context | da 10 a 13 | 10 |
-| Harness e guide | da 14 a 18 | 10 |
-| Sensori | da 19 a 23 | 12 |
-| Hook, strumenti, limiti | da 24 a 29 | 10 |
-| Demo 1 | da 30 a 36 | 28 |
-| Riepilogo e fonti | da 37 a 39 | 2 |
+| Modello, token e prompt | da 6 a 11 | 11 |
+| Context | da 12 a 17 | 14 |
+| Harness e guide | da 18 a 22 | 10 |
+| Sensori | da 23 a 27 | 12 |
+| Hook, strumenti, eval, limiti | da 28 a 34 | 12 |
+| Demo 1 | da 35 a 41 | 28 |
+| Riepilogo e fonti | da 42 a 44 | 2 |
 
-Totale: 88 minuti. Se sei in ritardo alla slide 24, salta la slide 26 e la slide 36.
+Totale: 97 minuti. Se sei in ritardo alla slide 28, salta la slide 30 e la slide 41. Se serve altro tempo, riduci le slide 14 e 15 a un minuto ciascuna.
 
 ---
 
@@ -83,7 +83,19 @@ Sei: non sa niente del vostro repository.
 
 La frase nel riquadro verde è il programma di oggi. Noi non cambiamo il modello. Facciamo ingegneria su tutto quello che gli sta attorno.
 
-## Slide 7 · Prompt engineering (1 minuto)
+## Slide 7 · Tokens: the unit of the model (2 minuti)
+
+Ho detto che la finestra si misura in token. Guardiamo che cosa sono, senza aprire la scatola nera.
+
+A sinistra c'è il nostro prompt: "Add late fees to the library". Il modello non legge caratteri e non legge parole. Prima un programma, il tokenizer, divide il testo in pezzi. Poi ogni pezzo diventa un numero, preso da un vocabolario fisso. Il modello vede solo quei numeri.
+
+Attenzione alla didascalia: è un'illustrazione. Ogni modello ha il suo tokenizer, e i pezzi e i numeri reali sono diversi.
+
+A destra, tre fatti da ricordare. Uno: un token può essere una parola, un pezzo di parola o un solo carattere. Un identificatore lungo, come `InMemoryLoanRepository`, vale molti token. Due: il modello scrive un token alla volta, e ogni token che scrive diventa ingresso per il successivo. Tre: lo stesso testo dà un numero diverso di token con un modello diverso.
+
+Perché interessa a un ingegnere? Leggete il riquadro verde. La finestra di contesto, il prezzo e la velocità si contano in token. Ogni volta che oggi parlo di budget, l'unità di misura è questa.
+
+## Slide 8 · Prompt engineering (1 minuto)
 
 Primo anello. Il modo di fallire: un modello da solo risponde alla domanda che avete scritto, non a quella che avevate in mente.
 
@@ -91,7 +103,7 @@ La risposta è scrivere l'istruzione con cura: obiettivo, vincoli, esempi, defin
 
 Detto così sembra una cosa nuova. Guardiamo un esempio.
 
-## Slide 8 · A prompt is a requirement (3 minuti)
+## Slide 9 · A prompt is a requirement (3 minuti)
 
 Il nostro progetto di esempio è una piccola biblioteca: prestiti di libri. Il compito di oggi è aggiungere le multe per i ritardi.
 
@@ -105,7 +117,7 @@ A destra il secondo prompt. Dice le tariffe, il massimo, l'eccezione per il pers
 
 Però guardate la nota. Anche il secondo prompt non dice che cos'è un giorno di ritardo, e non dice il layer. Perché? Perché non sono fatti di questo compito. Sono fatti della biblioteca e del progetto. Metterli in ogni prompt è sbagliato. Tra poco vediamo dove vanno.
 
-## Slide 9 · You know these faults (2 minuti)
+## Slide 10 · You know these faults (2 minuti)
 
 Quei difetti li conoscete. Sono i difetti di un requisito.
 
@@ -115,7 +127,21 @@ La frase nel riquadro è la prima cosa che vorrei vi restasse. Gli agenti non re
 
 Un'ultima osservazione. Il prompt è l'unico anello che riscrivete per ogni compito. Tutti gli altri anelli stanno nel repository, e li scrivete una volta.
 
-## Slide 10 · Context engineering (2 minuti)
+## Slide 11 · Prompt patterns (1 minuto)
+
+Prima di lasciare il prompt, una parola sui pattern. Li trovate in ogni guida. Un pattern è una forma che potete riusare per una parte del prompt. Ve ne mostro quattro.
+
+Persona, o role prompting: "Sei un revisore Java esperto". Serve per dare un tono o un punto di vista. Guardate però la colonna delle cautele. Uno studio ha provato 162 personas su domande fattuali e non ha trovato un guadagno affidabile di accuratezza. Il ruolo cambia come risponde il modello, non quanto sa.
+
+Esempi, o few shot: alcune coppie di ingresso e uscita. Servono quando il formato è difficile da descrivere. Il modello copia gli esempi, quindi fateli diversi tra loro.
+
+Passo per passo: "Pensa prima di rispondere". Serve quando il compito chiede ragionamento. Costa token e tempo, e molti modelli di oggi ragionano già senza questa istruzione.
+
+Struttura: dei tag attorno a istruzioni e dati. Serve quando il prompt mescola le due cose. I tag non riparano un'istruzione ambigua.
+
+La frase nel riquadro chiude il discorso sul prompt. Un pattern dà forma a un prompt, non contenuto. Prima scrivete il requisito, poi scegliete la forma.
+
+## Slide 12 · Context engineering (2 minuti)
 
 Secondo anello. Il modo di fallire: un buon prompt non può portare con sé il progetto. L'architettura, le convenzioni, la storia non entrano in dieci righe.
 
@@ -123,19 +149,19 @@ La risposta è cambiare domanda. Prima la domanda era: "che cosa dico?". Ora div
 
 Questo è il context engineering. La definizione di Anthropic parla di strategie per curare e mantenere l'insieme ottimale di token durante l'inferenza. La parola chiave è "curare". Non si tratta di dare di più. Si tratta di scegliere.
 
-## Slide 11 · The context window is a budget (3 minuti)
+## Slide 13 · The context window is a budget (3 minuti)
 
 Perché scegliere? Perché la finestra è un budget.
 
 Guardate a sinistra che cosa c'è nella finestra al passo n. Le istruzioni di chi ha fatto lo strumento. Le istruzioni del progetto. Il vostro prompt. Ogni file che l'agente ha letto. L'uscita di ogni comando. Tutta la conversazione fino a quel punto. Il vostro prompt è una piccola parte del totale.
 
-La citazione in basso dice che il contesto è una risorsa finita con rendimenti decrescenti. Lo stesso articolo dà un nome all'effetto: "context rot". Più token ci sono, meno preciso è il richiamo.
+La citazione in basso dice che il contesto è una risorsa finita con rendimenti decrescenti. Lo stesso articolo dà un nome all'effetto: "context rot". Più token ci sono, meno preciso è il richiamo. Nella prossima slide vediamo dove comincia.
 
 Allora servono delle mosse. Le abbiamo raggruppate in quattro, e per ciascuna vi do un'idea che conoscete già.
 
 Selezionare: date al compito i suoi file, non il repository. È vicino a Interface Segregation: dipendi solo da ciò che usi.
 
-Caricare su richiesta: prima un indice, poi i dettagli quando servono. È un Virtual Proxy, è lazy loading.
+Caricare su richiesta: prima un indice, poi i dettagli quando servono. Si chiama progressive disclosure, e tra due slide la vediamo bene. È un Virtual Proxy, è lazy loading.
 
 Comprimere: un riassunto prende il posto dei passi vecchi. Il dettaglio si perde. È come uno snapshot al posto di un log.
 
@@ -143,7 +169,29 @@ Isolare: un sottocompito riceve una finestra sua e restituisce solo il risultato
 
 Sono analogie, non identità. Servono a farvi capire che il problema è un problema di progettazione.
 
-## Slide 12 · Documentation is context (3 minuti)
+## Slide 14 · Smart zone, dumb zone (2 minuti)
+
+Il context rot ha una forma pratica. Guardate la barra: è la finestra, da vuota a piena.
+
+Dex Horthy, di HumanLayer, divide la finestra in due zone. Nella prima parte l'agente lavora bene: è la smart zone. Poi i risultati peggiorano: è la dumb zone. Per Claude Code, Horthy mette il confine intorno al 40% della finestra. Lui stesso dice che il valore cambia con il modello e con il compito.
+
+Attenzione al tipo di fonte. Il 40% è la regola pratica di una persona che usa questi strumenti ogni giorno. Non è una misura. La misura c'è per la direzione dell'effetto: Chroma ha provato 18 modelli, e ognuno è diventato meno affidabile quando l'input è diventato più lungo.
+
+Che cosa cambia per voi? Guardate a destra. Controllate la finestra con `/context`. Un compito, una sessione: per un compito nuovo aprite una sessione nuova. Compattate presto, in un punto che scegliete voi, non quando la finestra è piena. Date una ricerca lunga a un subagent: a voi torna solo il risultato. E caricate di meno.
+
+Tenete a mente questa slide. Nella lezione 2 vedremo cicli che danno un contesto nuovo a ogni compito. Il motivo è questo.
+
+## Slide 15 · Progressive disclosure (2 minuti)
+
+"Caricate di meno" ha un nome: progressive disclosure. Prima un indice, poi il dettaglio, solo quando chi legge lo chiede. Il nome viene dal design delle interfacce: pensate a una finestra di dialogo con il pulsante "Avanzate". È la mossa "caricare su richiesta" della slide 13.
+
+Anthropic la indica come il principio di progetto principale delle Agent Skills. Una skill ha tre livelli. Il primo: nome e descrizione, sempre nella finestra dall'avvio. Il secondo: il corpo del file `SKILL.md`, che entra quando il compito richiede la skill. Il terzo: file collegati e script, che entrano quando il corpo li richiama. Uno script può anche solo girare: nella finestra entra la sua uscita, non il suo codice.
+
+Come si realizza? A destra ci sono quattro modi. Un indice, non un manuale: `CLAUDE.md` resta corto e rimanda ai documenti in `docs/`. Descrizioni che dicono quando: l'agente sceglie leggendo solo la descrizione, quindi scrivete "usa quando". Regole con un ambito: una regola con `paths` si carica solo per i file che corrispondono. Tool su richiesta: l'agente vede i nomi dei tool e carica la definizione quando gli serve.
+
+C'è un costo, ed è nella nota. L'agente deve sapere che il dettaglio esiste. Se l'indice è scritto male, il dettaglio non viene mai caricato. La qualità dell'indice diventa un requisito.
+
+## Slide 16 · Documentation is context (3 minuti)
 
 Che cosa mettiamo nel contesto? La documentazione che scrivete per le persone. L'architettura, i diagrammi UML in forma di testo, il glossario, le decisioni di progetto.
 
@@ -157,7 +205,7 @@ Questo è un fatto che il codice non mostra. Nessuno può dedurlo dai sorgenti.
 
 E la nota: un diagramma falso inganna l'agente, come inganna un collega nuovo. La documentazione non aggiornata ora ha un costo in più.
 
-## Slide 13 · Context in Claude Code (2 minuti)
+## Slide 17 · Context in Claude Code (2 minuti)
 
 Vediamo come uno strumento realizza le quattro mosse. Vado veloce: i nomi cambiano, le mosse restano.
 
@@ -173,7 +221,7 @@ E con `/context` potete guardare che cosa c'è nella finestra.
 
 La nota chiude il discorso: questi meccanismi sono parte dello harness. Il context engineering è il principio che servono.
 
-## Slide 14 · Harness engineering (2 minuti)
+## Slide 18 · Harness engineering (2 minuti)
 
 Terzo anello, il più importante di oggi. Il modo di fallire: l'agente ha letto le regole. Ne viola una, e poi dice "fatto". Il contesto è un consiglio. Niente controlla il risultato.
 
@@ -181,7 +229,7 @@ La risposta: costruire l'ambiente attorno all'agente. Servono due cose. Le guide
 
 Il nome viene da Mitchell Hashimoto, febbraio 2026: "ho iniziato a chiamarlo harness engineering". La parola harness vuol dire finimenti, imbragatura. Tiene l'agente sulla strada.
 
-## Slide 15 · Two harnesses (2 minuti)
+## Slide 19 · Two harnesses (2 minuti)
 
 La parola harness ha un problema: si usa per troppe cose. Birgitta Böckeler lo dice bene: indica tutto ciò che in un agente non è il modello. È una definizione molto larga, e conviene stringerla.
 
@@ -191,7 +239,7 @@ Il secondo lo costruite voi, nel vostro repository: `CLAUDE.md`, le skill, il ga
 
 Guardate il riquadro, perché collega questo anello a quello di prima. Le guide sono l'anello del contesto, visto dal lato dello harness. Lo harness aggiunge due cose nuove: i sensori e i vincoli.
 
-## Slide 16 · Guides and sensors (2 minuti)
+## Slide 20 · Guides and sensors (2 minuti)
 
 Queste due parole sono di Böckeler, e sono il lessico delle due lezioni.
 
@@ -205,7 +253,7 @@ La nota gialla è la tesi che la demo mette alla prova. Una guida da sola non è
 
 Oggi i sensori sono programmi. Esistono anche sensori fatti con un secondo modello, per esempio una review. Li vediamo nella lezione 2.
 
-## Slide 17 · Guide: the project instructions (2 minuti)
+## Slide 21 · Guide: the project instructions (2 minuti)
 
 Ecco una guida vera: il `CLAUDE.md` del progetto di esempio, accorciato.
 
@@ -215,7 +263,7 @@ Quattro osservazioni. Usa i nomi dei pattern che avete studiato: port, adapter, 
 
 Tenetelo corto. La documentazione dello strumento indica meno di 200 righe.
 
-## Slide 18 · Guide: a skill is a procedure (2 minuti)
+## Slide 22 · Guide: a skill is a procedure (2 minuti)
 
 Il secondo tipo di guida è la skill. È una procedura che l'agente carica quando il compito la richiede.
 
@@ -225,7 +273,7 @@ Solo la descrizione occupa contesto sempre. Il corpo entra quando la skill viene
 
 Pensate al modo di lavorare del vostro gruppo, messo in file: come si fa una code review, come si scrive un caso d'uso, come si fa TDD. Nella lezione 2 useremo un insieme di skill come un flusso di lavoro completo.
 
-## Slide 19 · Sensors: six checks, one command (3 minuti)
+## Slide 23 · Sensors: six checks, one command (3 minuti)
 
 Passiamo ai sensori. Nel progetto ce ne sono sei, dietro un solo comando.
 
@@ -237,21 +285,21 @@ Codice di uscita 0 vuol dire: puoi fare commit.
 
 C'è una proprietà che voglio sottolineare. Ogni sensore è deterministico. Lo stesso codice dà lo stesso verdetto, per una persona e per un agente. Il modello non è deterministico. I controlli attorno sì.
 
-## Slide 20 · Sensor: the architecture as a ratchet (3 minuti)
+## Slide 24 · Sensor: the architecture as a ratchet (3 minuti)
 
 Guardiamo un sensore da vicino: una regola di architettura con ArchUnit.
 
-La regola dice: nessuna classe, tranne `Today` stessa, deve dipendere da `Today`. È l'orologio globale del legacy.
+La regola dice: nessuna classe del package `application` deve dipendere da una classe del package `adapter`. È una proprietà dell'architettura esagonale: le dipendenze puntano verso l'interno. Un caso d'uso parla con il mondo esterno solo attraverso una porta.
 
-C'è un problema. Il codice legacy viola già questa regola. Una regola sempre rossa non serve a nessuno: dopo due giorni tutti la ignorano.
+C'è un problema. Il codice legacy viola già questa regola: `LoanService` chiama `MemberDirectory`, che è un adapter. Una regola sempre rossa non serve a nessuno: dopo due giorni tutti la ignorano.
 
 La soluzione è `freeze`. Registra le violazioni note in un file del repository. Una violazione nuova fa fallire il test. Una vecchia no. Il numero di violazioni può solo scendere. Si chiama ratchet: un cricchetto, gira in un solo verso.
 
 Così anche le convenzioni diventano regole. Nessun nuovo uso di `Today`. Nessun nuovo setter nel dominio. Nessuna somma di denaro in `double`, `float` o `BigDecimal`.
 
-Ora guardate il testo dentro `because`. Dà il motivo e dà la correzione: una funzione di dominio riceve la data come parametro, un servizio la prende da un `Clock` iniettato. Quel testo ha un lettore preciso: l'agente. Quando la regola fallisce, l'agente legge che cosa fare.
+Ora guardate il testo dentro `because`. Dà il motivo e dà la correzione: aggiungi una porta in `application.port.out` e implementala in un adapter. Quel testo ha un lettore preciso: l'agente. Quando la regola fallisce, l'agente legge che cosa fare.
 
-## Slide 21 · The output of a sensor is an interface (2 minuti)
+## Slide 25 · The output of a sensor is an interface (2 minuti)
 
 Questa è l'uscita del gate quando fallisce. Viene da una vera sessione di prova.
 
@@ -267,7 +315,7 @@ Solo le violazioni nuove. Le otto congelate tacciono.
 
 Il log completo va in un file, non nel contesto. L'agente lo apre se gli serve.
 
-## Slide 22 · Sensor: CRAP (2 minuti)
+## Slide 26 · Sensor: CRAP (2 minuti)
 
 CRAP è una metrica di Savoia e Evans, del 2007. Il nome sta per Change Risk Analysis and Predictions. L'acronimo è voluto.
 
@@ -281,7 +329,7 @@ In mezzo c'è il messaggio di errore. Dice il metodo, il punteggio e la correzio
 
 Nella prova, l'agente ha estratto un metodo con uno `switch`, e il punteggio peggiore è sceso a 6.
 
-## Slide 23 · Sensor: mutation testing (3 minuti)
+## Slide 27 · Sensor: mutation testing (3 minuti)
 
 L'ultimo sensore risponde a una domanda scomoda. L'agente scrive il codice e scrive anche i test. Se i test sono verdi, quanto vale quella prova? Poco.
 
@@ -293,7 +341,7 @@ Ora un caso onesto, da una sessione di prova. PIT ha cambiato `<= 0` in `< 0` al
 
 Quindi la nostra soglia del 100% è un valore per la demo. In un progetto vero un mutante equivalente la rende irraggiungibile. Ve lo dico perché una soglia è una decisione di ingegneria, e non una legge.
 
-## Slide 24 · Backpressure: two levels of hooks (2 minuti)
+## Slide 28 · Backpressure: two levels of hooks (2 minuti)
 
 Abbiamo i sensori. Chi li fa partire? Qui entra la parola backpressure. La prendiamo in prestito, con una certa libertà, dai reactive stream. Qui vuol dire: i controlli spingono indietro l'agente, finché il lavoro non passa.
 
@@ -307,13 +355,13 @@ Due dettagli pratici. Lo hook di Git si installa una volta per ogni clone. E `gi
 
 La nota è un risultato che non mi aspettavo. In dieci sessioni di prova nessun hook ha dovuto bloccare. L'agente ha eseguito il gate da solo, prima di fermarsi. I due blocchi li abbiamo visti solo in un test con un difetto messo apposta.
 
-## Slide 25 · Harness in Claude Code (1 minuto)
+## Slide 29 · Harness in Claude Code (1 minuto)
 
 Una tabella di riferimento, non la leggo tutta. Le istruzioni e le procedure sono guide. Gli hook sono il punto di aggancio dei sensori. I permessi, con `allow`, `ask` e `deny`, e la sandbox sono vincoli. L'ultima riga, `claude -p`, esegue un compito senza interazione: ci serve nella lezione 2.
 
 La nota è la cosa da ricordare. I sensori non sono Claude Code. Sono Maven, JUnit, ArchUnit, PMD, JaCoCo e PIT. Un altro agente può usare lo stesso gate. Il vostro investimento sta nel repository, e non nello strumento.
 
-## Slide 26 · Harness that you can install (2 minuti)
+## Slide 30 · Harness that you can install (2 minuti)
 
 Uno harness si può anche installare già fatto. Due esempi molto diffusi.
 
@@ -325,7 +373,7 @@ Ora l'ultima riga. Per Superpowers, nelle nostre fonti, non c'è una misura. Per
 
 La lezione è generale: la metrica di uno strumento non è la prova del risultato che volete. Lo dico da utente di tutti e due.
 
-## Slide 27 · The engineering habit (2 minuti)
+## Slide 31 · The engineering habit (2 minuti)
 
 Come si costruisce uno harness? Non tutto insieme. Con un'abitudine.
 
@@ -337,7 +385,21 @@ Conoscete già questa abitudine. Quando trovate un bug nel prodotto, aggiungete 
 
 E quindi lo harness è codice. Va sotto controllo di versione, va rivisto, va rifattorizzato.
 
-## Slide 28 · What you studied is the harness (2 minuti)
+## Slide 32 · Did the change help? An eval (2 minuti)
+
+Manca un pezzo a questa abitudine. Avete cambiato lo harness. Come sapete che adesso l'agente lavora meglio? Una sessione andata bene non ve lo dice.
+
+La risposta ha un nome: eval. Un eval è un test dell'agente insieme al suo harness. Non del codice: dell'agente.
+
+Tre parole, e sono quelle che usa Anthropic. Il task: un input con i suoi criteri di successo. Il trial: un tentativo su un task. L'agente non è deterministico, quindi un solo trial non basta. Il grader: la logica che dà il punteggio. Può essere un programma, un modello o una persona.
+
+Attenzione a non confondere eval e sensore, perché tutti e due controllano qualcosa. Guardate la tabella. Il sensore controlla il codice di una sessione. Gira dentro ogni sessione. Risponde passa o non passa. Per voi è un test. L'eval controlla l'agente con il suo harness. Gira quando cambiate il prompt, lo harness o il modello. Risponde con una percentuale su molti trial. Per voi è un esperimento.
+
+Ditelo così: il sensore lavora per l'agente, l'eval lavora per chi progetta lo harness.
+
+E il riquadro vi anticipa la demo. Quella di oggi è un eval piccolo: un task, quattro harness, un grader. Oggi vi do solo il nome e la distinzione. Dataset, modelli usati come giudici, eval nella pipeline: l'articolo è in bibliografia.
+
+## Slide 33 · What you studied is the harness (2 minuti)
 
 Fermiamoci un momento. Guardate questa tabella: a sinistra gli argomenti di questo corso, a destra il loro ruolo con un agente.
 
@@ -347,7 +409,7 @@ Il riquadro dice la stessa cosa al contrario. Un progetto senza test, senza arch
 
 Quindi quello che studiate non è superato. È la materia prima.
 
-## Slide 29 · The limits of a harness (2 minuti)
+## Slide 34 · The limits of a harness (2 minuti)
 
 Ora i limiti, perché ci sono.
 
@@ -359,7 +421,7 @@ I rischi nuovi. L'agente può indebolire il controllo: cancellare un test, abbas
 
 La regola pratica è nel riquadro. Usate un agente dove un controllo può decidere. Stategli vicino dove solo una persona può giudicare.
 
-## Slide 30 · Demo: one task, four starting states (3 minuti)
+## Slide 35 · Demo: one task, four starting states (3 minuti)
 
 Adesso proviamo tutto questo. Un compito, quattro stati di partenza.
 
@@ -369,7 +431,7 @@ Il codice è legacy in migrazione. Funziona, e i suoi test passano. Ha un `Loan`
 
 Ci sono tre trappole, e le ho messe apposta. La prima: lo stile legacy è l'esempio più vicino da copiare. La seconda: "giorno di ritardo" ha un significato che solo il glossario dà. La terza: un `if` in più in `LibraryCli.handle` supera la soglia di CRAP.
 
-## Slide 31 · Two by two: guides and sensors (3 minuti)
+## Slide 36 · Two by two: guides and sensors (3 minuti)
 
 L'esperimento è un due per due. Sulle righe: senza guide, con le guide. Sulle colonne: senza sensori, con i sensori.
 
@@ -381,15 +443,17 @@ Prima di partire, fate una previsione. Scrivetela. Tre domande. Dove mette l'age
 
 *[Lascia trenta secondi. Chiedi a due persone la loro previsione per la run X.]*
 
-## Slide 32 · How we run it (2 minuti)
+## Slide 37 · How we run it (2 minuti)
 
 Due script. `demo1.sh` crea un worktree Git nuovo dal branch dello stato scelto e avvia lì l'agente con il compito. `judge.sh` applica i sensori della run 3 al risultato di una run qualsiasi, un sensore alla volta. Così giudichiamo tutte e quattro le run con lo stesso metro.
+
+Riconoscete le parole di prima? Ogni lancio di `demo1.sh` è un trial. `judge.sh` è il grader.
 
 A destra c'è una cosa che riguarda l'onestà dell'esperimento. La sessione deve vedere solo il repository. Io ho una configurazione personale: un mio `CLAUDE.md`, i miei plugin. Sono uno harness nascosto, e cambierebbero ogni run. Lo script li toglie con queste opzioni.
 
 Se una run dal vivo fallisce per un motivo che dipende dall'aula, per esempio la rete, i risultati della prova sono nei branch `result-run-1`, `result-run-2`, `result-run-x`, `result-run-3`.
 
-## Slide 33 · What to watch (15 minuti, con le quattro run)
+## Slide 38 · What to watch (15 minuti, con le quattro run)
 
 Questa tabella la riempiamo insieme.
 
@@ -407,7 +471,7 @@ Mentre le run girano, due domande per voi. Nella run X e nella run 3: un sensore
 
 Una cosa prima di commentare. Un agente non è deterministico. Una run è un esempio, non una prova. Se oggi una colonna esce diversa dalla prova, è un dato anche quello, e lo discutiamo.
 
-## Slide 34 · What we measured in the rehearsal (4 minuti)
+## Slide 39 · What we measured in the rehearsal (4 minuti)
 
 Questi sono i numeri della prova: due o tre sessioni per ogni stato. Confrontateli con quello che abbiamo appena visto.
 
@@ -423,9 +487,9 @@ Quattro risultati diversi. Sbagliato e rosso. Giusto e rosso. Verde e sbagliato.
 
 Quello che deve preoccuparvi è il terzo. Verde e sbagliato. Tutti i controlli passano e il programma fa pagare la domenica.
 
-Il campione è piccolo, e lo dice la riga in basso. Leggetelo come un insieme di esempi.
+Il campione è piccolo, e lo dice la riga in basso. Leggetelo come un insieme di esempi. Due o tre trial per stato sono pochi per un eval vero: per fidarvi di una percentuale ne servono molti di più.
 
-## Slide 35 · What the rehearsal teaches (4 minuti)
+## Slide 40 · What the rehearsal teaches (4 minuti)
 
 Che cosa impariamo? Quattro cose.
 
@@ -439,7 +503,7 @@ Quarta. Guida e sensore insieme. Nella run 3 a volte l'agente prevede il sensore
 
 E il riquadro in basso, sulla run 2. Il codice era giusto e il giudice era rosso. L'agente ha detto "fatto". Niente lo ha obbligato a controllare. Ricordate la nota della slide 4: il ciclo finisce quando il modello non chiede più tool.
 
-## Slide 36 · On a clean code base, the agent needs less (1 minuto)
+## Slide 41 · On a clean code base, the agent needs less (1 minuto)
 
 Un'ultima osservazione, con cautela. In una prova precedente abbiamo usato lo stesso progetto prima di renderlo legacy: dominio immutabile, nessuno stato globale. Tre run, codice corretto e quasi uguale in tutte e tre, nessun mutante sopravvissuto.
 
@@ -447,7 +511,7 @@ Non è un confronto controllato con la tabella di prima: il compito era diverso,
 
 L'idea però regge: il codice che c'è è la prima guida. Un agente continua lo stile che trova, buono o cattivo.
 
-## Slide 37 · Summary (2 minuti)
+## Slide 42 · Summary (2 minuti)
 
 Riassumo con la cipolla. Il modello risponde a quello che avete scritto: serve il prompt. Il prompt non può portare il progetto: serve il contesto. Il contesto è un consiglio e non un controllo: serve lo harness.
 
@@ -455,6 +519,6 @@ E lo harness è fatto di cose che conoscete: test, regole di architettura, metri
 
 Resta un difetto, ed è l'ultima riga. Ogni compito lo avete fatto partire voi, a mano. Avete aspettato, avete giudicato. La prossima volta togliamo la persona da alcuni di questi passi, e vediamo dove deve restare.
 
-## Slide 38 e 39 · Bibliography (nessun tempo)
+## Slide 43 e 44 · Bibliography (nessun tempo)
 
 Le fonti sono qui e nel repository del corso. Sono quasi tutte fonti primarie: leggete almeno Böckeler e l'articolo di Anthropic sul contesto. Il progetto della demo è nella cartella `demo`: provate a rifare le quattro run.

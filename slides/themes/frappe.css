@@ -109,6 +109,8 @@ th, td { border: 1px solid var(--surface1); padding: 0.35em 0.7em; background: t
 thead th { background: var(--surface0); color: var(--lavender); }
 
 header, footer { color: var(--overlay1); font-size: 0.5em; }
+/* The footer sits under the .src line, on the left margin of the content */
+footer { left: 72px; bottom: 7px; }
 section::after { color: var(--overlay1); font-size: 0.5em; }
 
 img { background: transparent; }
@@ -208,3 +210,13 @@ blockquote > :last-child { margin-bottom: 0; }
 .cols3 p { margin: 0.2em 0; }
 
 section.lead, section.divider, section.statement { align-content: center; }
+
+/* Smart zone and dumb zone of the context window */
+.zones { display: grid; grid-template-columns: 2fr 3fr; border-radius: 8px; overflow: hidden; margin: 0.4em 0 0.15em; font-weight: 700; text-align: center; color: var(--crust); }
+.zones .smart { background: var(--green); padding: 0.45em; }
+.zones .dumb { background: linear-gradient(90deg, var(--yellow), var(--red)); padding: 0.45em; }
+.zones-scale { position: relative; height: 1.4em; font-size: 0.75em; color: var(--subtext0); margin-bottom: 0.7em; }
+.zones-scale span { position: absolute; top: 0; }
+.zones-scale span:nth-child(1) { left: 0; }
+.zones-scale span:nth-child(2) { left: 40%; transform: translateX(-50%); }
+.zones-scale span:nth-child(3) { right: 0; }

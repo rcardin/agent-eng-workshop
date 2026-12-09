@@ -2,6 +2,7 @@
 marp: true
 theme: frappe
 paginate: true
+footer: "© 2026 Riccardo Cardin"
 size: 16:9
 title: "Agentic Software Engineering, Lecture 2"
 description: "The System: Loops, Factories, Lifecycle"

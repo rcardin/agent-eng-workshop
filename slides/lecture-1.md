@@ -2,6 +2,7 @@
 marp: true
 theme: frappe
 paginate: true
+footer: "© 2026 Riccardo Cardin"
 size: 16:9
 title: "Agentic Software Engineering, Lecture 1"
 description: "The Agent: Prompt, Context, Harness"
@@ -160,6 +161,54 @@ We do not change the model. We engineer everything around it.
 
 ---
 
+<!-- _class: small -->
+
+# Tokens: the unit of the model
+
+<div class="cols">
+<div>
+
+The text that you write:
+
+```text
+Add late fees to the library.
+```
+
+The pieces that a **tokenizer** makes from it:
+
+```text
+[Add][ late][ fees][ to][ the][ library][.]
+```
+
+The numbers that the model reads:
+
+```text
+[2341][5081][12094][311][279][6875][13]
+```
+
+<p class="cap">An illustration. Each model has its own tokenizer. The real pieces and numbers are different.</p>
+
+</div>
+<div>
+
+- The model does not read characters or words. It reads **tokens**, and each token is a number from a fixed vocabulary.
+- A token can be a word, a part of a word, or one character. A long identifier such as `InMemoryLoanRepository` is many tokens.
+- The model writes **one token at a time**. Each token that it writes is input for the next one.
+- The same text gives a different number of tokens with a different model.
+
+<div class="fix">
+
+The context window, the price and the speed are counted in tokens. The token is the unit of each budget in this lecture.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Anthropic, Claude documentation: glossary, "Tokens"</p>
+
+---
+
 # Prompt engineering
 
 <div class="cols wide-left">
@@ -257,6 +306,29 @@ The prompt is the only ring that you write again for each task. The other rings 
 
 ---
 
+<!-- _class: tight -->
+
+# Prompt patterns
+
+A pattern is a form that you can use again for a part of the prompt.
+
+| Pattern | What you write | It helps when | Caution |
+|---|---|---|---|
+| **Persona**, or role prompting | "You are a senior Java reviewer." | You want a tone or a point of view | A study of 162 personas found no reliable gain in accuracy on factual questions |
+| **Examples**, or few shot | Some pairs of input and output | The format is hard to describe | The model copies the examples. Make them different from each other |
+| **Step by step** | "Think before you answer." | The task needs reasoning | More tokens, more time. Many current models reason without this instruction |
+| **Structure** | Tags around instructions and data | The prompt mixes instructions and data | Tags do not repair an ambiguous instruction |
+
+<div class="fix">
+
+A pattern gives form to a prompt, not content. First write the requirement, then choose the form.
+
+</div>
+
+<p class="src">Anthropic, Claude documentation: "Prompting best practices". Zheng et al., "When 'A Helpful Assistant' Is Not Really Helpful", Findings of EMNLP 2024.</p>
+
+---
+
 # Context engineering
 
 <div class="cols wide-left">
@@ -311,7 +383,7 @@ Your prompt is a small part of the total.
 | Move | For an agent | It is near to |
 |---|---|---|
 | **Select** | Give the task its files, not the repository | Interface Segregation: depend only on what you use |
-| **Load on demand** | An index first, the details when they are used | Virtual Proxy, lazy loading |
+| **Load on demand** | An index first, the details when they are used: progressive disclosure | Virtual Proxy, lazy loading |
 | **Compress** | A summary replaces the old steps. The detail is lost | A snapshot in place of a log |
 | **Isolate** | A subtask gets its own window and returns only its result | A function with local scope, a separate process |
 
@@ -322,6 +394,84 @@ Your prompt is a small part of the total.
 > <small>Anthropic, 2025. The same article names the effect "context rot": more tokens, less accurate recall.</small>
 
 <p class="src">Anthropic, "Effective context engineering for AI agents", 2025. The four moves are our grouping.</p>
+
+---
+
+<!-- _class: small -->
+
+# Smart zone, dumb zone
+
+<div class="zones"><div class="smart">Smart zone</div><div class="dumb">Dumb zone</div></div>
+<div class="zones-scale"><span>0%</span><span>about 40%</span><span>100% of the window</span></div>
+
+<div class="cols">
+<div>
+
+**The rule of thumb.** The results of an agent become worse while the window fills. In Claude Code, the returns start to decrease at about 40% of the window. The value changes with the model and with the task.
+
+**The data.** Chroma tested 18 models. Each model became less reliable when the input became longer.
+
+<div class="note">
+
+The 40% is a heuristic of a practitioner. The direction of the effect is measured.
+
+</div>
+
+</div>
+<div>
+
+### Stay in the smart zone
+
+- **Look.** `/context` shows how full the window is.
+- **One task, one session.** Start a new session for a new task.
+- **Compact early.** Do it at a point that you choose, not when the window is full.
+- **Isolate.** Give a long search to a subagent. Only the result comes back.
+- **Load less.** Do not put in the window what the task does not use.
+
+</div>
+</div>
+
+<p class="src">D. Horthy, "No Vibes Allowed: Solving Hard Problems in Complex Codebases", AI Engineer Code Summit, 2025. Hong, Troynikov, Huber, "Context Rot", Chroma, 2025.</p>
+
+---
+
+<!-- _class: small -->
+
+# Progressive disclosure
+
+<div class="cols">
+<div>
+
+Show an index first. Give the detail only when the reader asks for it. The name comes from user interface design.
+
+Anthropic names it as the primary design principle of Agent Skills. A skill has three levels:
+
+| Level | Content | It enters the window |
+|---|---|---|
+| 1 | Name and description | At startup, always |
+| 2 | The body of `SKILL.md` | When the task needs the skill |
+| 3 | Linked files and scripts | When the body refers to them. For a script, only its output |
+
+</div>
+<div>
+
+### How to implement it
+
+- **An index, not a manual.** Keep `CLAUDE.md` short. It refers to the documents in `docs/`, and the agent reads one when the task needs it.
+- **Descriptions that say when.** The agent chooses from the description alone: "Use when...".
+- **Rules with a scope.** A rule with `paths` loads only for the files that match.
+- **Tools on demand.** The agent sees the names of the tools. It loads a definition when it needs the tool.
+
+<div class="note">
+
+The cost: the agent must know that the detail exists. If the index is bad, the detail never loads.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Anthropic, "Equipping agents for the real world with Agent Skills", 2025. J. Nielsen, "Progressive Disclosure", 2006. Claude Code documentation: skills, memory, MCP.</p>
 
 ---
 
@@ -537,7 +687,7 @@ risks.
 A skill is a procedure that the agent loads when the task needs it.
 
 - Only the **description** uses context all the time.
-- The **body** enters when the skill is called.
+- The **body** enters when the skill is called: progressive disclosure.
 
 Think of the way of working of your team, as files: how to review code, how to write a use case, how to do TDD.
 
@@ -601,17 +751,17 @@ Each sensor is deterministic. The same code gives the same verdict, for a person
 
 ```java
 @ArchTest
-static final ArchRule NO_NEW_USE_OF_THE_GLOBAL_CLOCK =
+static final ArchRule APPLICATION_DOES_NOT_KNOW_ADAPTERS =
   freeze(
     noClasses()
-      .that().doNotHaveFullyQualifiedName(TODAY)
+      .that().resideInAPackage("..application..")
       .should().dependOnClassesThat()
-      .haveFullyQualifiedName(TODAY)
+      .resideInAPackage("..adapter..")
       .because(
-        "Today is a global, mutable clock."
-          + " Fix: a domain function takes LocalDate"
-          + " today as a parameter, a service gets the"
-          + " date from an injected java.time.Clock"));
+        "use cases talk to the outside world only"
+          + " through ports. Fix: add a port in"
+          + " application.port.out and implement it"
+          + " in an adapter"));
 ```
 
 </div>
@@ -715,6 +865,77 @@ The agent extracted a method with a `switch`: worst score 6.0. CRAP limits compl
 </div>
 
 <p class="src">Savoia, "Pardon My French, But This Code Is C.R.A.P. (2)" and "The Code C.R.A.P. Metric Hits the Fan", Artima, 2007. Output from session 3c of the rehearsal, long lines wrapped.</p>
+
+---
+
+<!-- _class: out small -->
+<style scoped>section.out .cols pre { font-size: 13px; }</style>
+
+# Sensor: CRAP, red and green
+
+<div class="cols">
+<div>
+
+**Run 2, red.** One method: CRAP **9.0**.
+
+```java
+public String handle(String line) {
+  String[] words = line.trim().split("\\s+");
+  try {
+    if (words.length == 3 && "borrow".equals(words[0])) {
+      ...
+    }
+    if (words.length == 2 && "return".equals(words[0])) {
+      ...
+    }
+    if (words.length == 2 && "status".equals(words[0])) {
+      return status(words[1]);
+    }
+    if (words.length == 2 && "fee".equals(words[0])) {
+      ...
+    }
+    return USAGE;
+  } catch (LibraryException e) {
+    return "Error: " + e.getMessage();
+  }
+}
+```
+
+</div>
+<div>
+
+**Run 3, green.** Two methods: CRAP **4.0** each.
+
+```java
+public String handle(String line) {
+  String[] words = line.trim().split("\\s+");
+  try {
+    if (words.length == 3 && "borrow".equals(words[0])) {
+      ...
+    }
+    if (words.length == 2) {
+      return bookCommand(words[0], words[1]);
+    }
+    return USAGE;
+  } catch (LibraryException e) {
+    return "Error: " + e.getMessage();
+  }
+}
+
+private String bookCommand(String command, String book) {
+  return switch (command) {
+    case "return" -> { ... }
+    case "status" -> status(book);
+    case "fee" -> fee(book);
+    default -> USAGE;
+  };
+}
+```
+
+</div>
+</div>
+
+<p class="src">LibraryCli from the results of run 2 and run 3 of the rehearsal. The dots replace some lines. Coverage is 100%, thus CRAP is equal to the complexity.</p>
 
 ---
 
@@ -863,6 +1084,42 @@ The harness is code. Put it under version control, review it, refactor it.
 
 ---
 
+# Did the change help? An eval
+
+<div class="cols">
+<div>
+
+You changed the harness. Is the agent better now? One good session does not tell you.
+
+An **eval** is a test of the agent together with its harness.
+
+- **Task:** one input and its success criteria.
+- **Trial:** one attempt at a task. The agent is not deterministic: run more than one.
+- **Grader:** the logic that gives the score. It is a program, a model or a person.
+
+</div>
+<div>
+
+| | Sensor | Eval |
+|---|---|---|
+| It checks | The code of one session | The agent and its harness |
+| It runs | In each session | When you change the prompt, the harness or the model |
+| Its result | Pass or fail | A rate on many trials |
+| You know it as | A test | An experiment |
+
+<div class="fix">
+
+The demo of today is a small eval: one task, four harnesses, one grader.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Terms from Anthropic, "Demystifying evals for AI agents", 2026</p>
+
+---
+
 # What you studied is the harness
 
 | Course topic | Its role with an agent |
@@ -988,6 +1245,8 @@ $ scripts/judge.sh <worktree>
 
 1. `demo1.sh` makes a new Git worktree from the branch of the state. It starts the agent there with the task.
 2. `judge.sh` applies the sensors of run 3 to the result of **any** run, one sensor at a time.
+
+As an eval: a run is a **trial**, `judge.sh` is the **grader**.
 
 <div class="note">
 
@@ -1162,15 +1421,22 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 
 <!-- _class: bib -->
 
+<style scoped>section { font-size: 15px; }</style>
+
 # Bibliography: concepts
 
 - Anthropic. "Building effective agents". anthropic.com, 2024. https://www.anthropic.com/engineering/building-effective-agents
 - Anthropic (P. Rajasekaran, E. Dixon, C. Ryan, J. Hadfield). "Effective context engineering for AI agents". anthropic.com, 2025. https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+- D. Horthy. "No Vibes Allowed: Solving Hard Problems in Complex Codebases". AI Engineer Code Summit, 2025. https://ai.engineer/talks/context-engineering-for-complex-codebases
+- K. Hong, A. Troynikov, J. Huber. "Context Rot: How Increasing Input Tokens Impacts LLM Performance". Chroma, 2025. https://research.trychroma.com/context-rot
+- Anthropic. "Equipping agents for the real world with Agent Skills". anthropic.com, 2025. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+- J. Nielsen. "Progressive Disclosure". nngroup.com, 2006. https://www.nngroup.com/articles/progressive-disclosure/
 - M. Hashimoto. "My AI Adoption Journey". mitchellh.com, 2026. https://mitchellh.com/writing/my-ai-adoption-journey
+- Anthropic (M. Grace, J. Hadfield, R. Olivares, J. De Jonghe). "Demystifying evals for AI agents". anthropic.com, 2026. https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
 - B. Böckeler. "Harness engineering for coding agent users". martinfowler.com, 2026. https://martinfowler.com/articles/harness-engineering.html
+- M. Zheng, J. Pei, L. Logeswaran, M. Lee, D. Jurgens. "When 'A Helpful Assistant' Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models". Findings of EMNLP 2024. https://aclanthology.org/2024.findings-emnlp.888/
 - A. Savoia. "Pardon My French, But This Code Is C.R.A.P. (2)". artima.com, 2007. The metric is by A. Savoia and B. Evans. https://www.artima.com/weblogs/viewpost.jsp?thread=210575
 - A. Savoia. "The Code C.R.A.P. Metric Hits the Fan: Introducing the crap4j Plug-in". artima.com, 2007. https://www.artima.com/weblogs/viewpost.jsp?thread=215899
-
 - Kotrys and Migdal. "Does RTK make AI coding cheaper?". quesma.com, 2026. https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/
 
 ### Further reading
@@ -1184,12 +1450,15 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 
 # Bibliography: tools
 
+- Claude documentation, 2026. Glossary: https://platform.claude.com/docs/en/about-claude/glossary
+- Claude documentation, 2026. Prompting best practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 - Claude Code documentation, 2026. Memory: https://code.claude.com/docs/en/memory.md
 - Claude Code documentation, 2026. Skills: https://code.claude.com/docs/en/skills.md
 - Claude Code documentation, 2026. Hooks: https://code.claude.com/docs/en/hooks.md
 - Claude Code documentation, 2026. Permissions: https://code.claude.com/docs/en/permissions.md
 - Claude Code documentation, 2026. Sandboxing: https://code.claude.com/docs/en/sandboxing.md
 - Claude Code documentation, 2026. Subagents: https://code.claude.com/docs/en/sub-agents.md
+- Claude Code documentation, 2026. MCP: https://code.claude.com/docs/en/mcp.md
 - Claude Code documentation, 2026. CLI reference: https://code.claude.com/docs/en/cli-reference.md
 - ArchUnit. https://github.com/TNG/ArchUnit
 - ArchUnit user guide, "Freezing Arch Rules". https://www.archunit.org/userguide/html/000_Index.html
