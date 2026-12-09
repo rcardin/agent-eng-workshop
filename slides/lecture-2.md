@@ -14,6 +14,8 @@ style: |
 <!-- _class: lead -->
 <!-- _paginate: false -->
 
+![bg](assets/title-bg.svg)
+
 # Agentic Software Engineering
 
 ## Lecture 2 · The System: Loops, Factories, Lifecycle

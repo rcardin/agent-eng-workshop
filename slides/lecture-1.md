@@ -12,6 +12,8 @@ lang: en
 <!-- _class: lead -->
 <!-- _paginate: false -->
 
+![bg](assets/title-bg.svg)
+
 # Agentic Software Engineering
 
 ## Lecture 1 · The Agent: Prompt, Context, Harness
