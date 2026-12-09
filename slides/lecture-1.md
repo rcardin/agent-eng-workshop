@@ -1482,3 +1482,27 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 - J. Vincent. Superpowers. MIT license. https://github.com/obra/superpowers
 - RTK. CLI: Apache 2.0 license. Engine: BUSL 1.1 license. https://github.com/rtk-ai/rtk
 - The demo project of this lecture: the `demo/` folder of the course repository. The launcher and the judge: the `scripts/` folder
+
+---
+
+# The material is in the repository
+
+<div class="cols wide-left">
+<div>
+
+- The slides of the two lectures, as PDF and as Markdown
+- The demo project with its sensors: `demo/`
+- The scripts that start the demos: `scripts/`
+- The results of the rehearsal, as branches and as a pull request
+
+### github.com/rcardin/agent-eng-workshop
+
+Code: MIT License. Slides: CC BY 4.0.
+
+</div>
+<div>
+
+![QR code that points to the GitHub repository of the course h:400](assets/repo-qr.svg)
+
+</div>
+</div>

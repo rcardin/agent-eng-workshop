@@ -60,6 +60,10 @@ the worktrees in a sibling folder, `../<repository>-runs`.
 
     marp --no-stdin --theme-set slides/themes --allow-local-files --pdf slides/lecture-1.md </dev/null
 
+The QR code on the last slide of each lecture points to this repository. To make it again:
+
+    npx qrcode -t svg -e Q -q 4 -d 232634ff -l c6d0f5ff -o slides/assets/repo-qr.svg https://github.com/rcardin/agent-eng-workshop
+
 ## Licenses and credits
 
 - Code, scripts and the demo project: MIT License, see `LICENSE`.

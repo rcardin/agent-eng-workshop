@@ -981,3 +981,27 @@ Each outer ring is only as good as the rings inside it. You decide what to build
 - Borg et al., "Echoes of AI: Investigating the Downstream Effects of AI Assistants on Software Maintainability", 2025. https://arxiv.org/abs/2507.00788
 - Perry, Srivastava, Kumar, Boneh, "Do Users Write More Insecure Code with AI Assistants?", ACM CCS 2023. https://arxiv.org/abs/2211.03622
 - Shen, Tamkin, "How AI Impacts Skill Formation", Anthropic, 2026. https://arxiv.org/abs/2601.20245
+
+---
+
+# The material is in the repository
+
+<div class="cols wide-left">
+<div>
+
+- The slides of the two lectures, as PDF and as Markdown
+- The demo project with its sensors: `demo/`
+- The scripts that start the demos: `scripts/`
+- The results of the rehearsal, as branches and as a pull request
+
+### github.com/rcardin/agent-eng-workshop
+
+Code: MIT License. Slides: CC BY 4.0.
+
+</div>
+<div>
+
+![QR code that points to the GitHub repository of the course h:400](assets/repo-qr.svg)
+
+</div>
+</div>
