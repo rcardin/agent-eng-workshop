@@ -71,6 +71,8 @@ In each run, a **person** started the session, waited, and judged the result. To
 
 ---
 
+<!-- _class: compact -->
+
 # Loop engineering
 
 <div class="cols wide-left">
@@ -246,6 +248,8 @@ await agent('Push the current branch to `origin` and open a pull request to `mai
 </div>
 
 ---
+
+<!-- _class: compact -->
 
 # The software factory
 

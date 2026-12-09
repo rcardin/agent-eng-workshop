@@ -141,6 +141,9 @@ section.bib li { margin: 0.12em 0; }
 /* Dense slide: <!-- _class: small --> */
 section.small { font-size: 23px; }
 
+/* Slide that is a few lines too tall: <!-- _class: compact --> */
+section.compact { font-size: 26px; }
+
 /* Two columns: <div class="cols"> <div>..</div> <div>..</div> </div> */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start; }
 .cols.wide-left { grid-template-columns: 3fr 2fr; }

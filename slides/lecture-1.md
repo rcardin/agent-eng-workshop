@@ -102,6 +102,8 @@ The loop ends when the model asks for no more tools. That does not mean that the
 
 ---
 
+<!-- _class: compact -->
+
 # The onion
 
 <div class="cols wide-right">
@@ -239,6 +241,8 @@ The context window, the price and the speed are counted in tokens. The token is 
 </div>
 
 ---
+
+<!-- _class: compact -->
 
 # A prompt is a requirement
 
@@ -984,7 +988,7 @@ Coverage tells you which code the tests run. Mutation testing tells you which co
 
 ---
 
-<!-- _class: tight -->
+<!-- _class: small -->
 
 # Backpressure: two levels of hooks
 
@@ -1212,6 +1216,8 @@ Three traps:
 
 ---
 
+<!-- _class: compact -->
+
 # Two by two: guides and sensors
 
 | | No sensors | Sensors: gate, rules, hooks |
@@ -1329,6 +1335,8 @@ Four results: wrong and red, right and red, **green and wrong**, right and green
 <!-- _class: small -->
 
 # What the rehearsal teaches
+
+<style scoped>section { font-size: 22px; }</style>
 
 <div class="cols">
 <div>
@@ -1451,6 +1459,8 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 <!-- _class: bib -->
 
 # Bibliography: tools
+
+<style scoped>section { font-size: 17.5px; }</style>
 
 - Claude documentation, 2026. Glossary: https://platform.claude.com/docs/en/about-claude/glossary
 - Claude documentation, 2026. Prompting best practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
