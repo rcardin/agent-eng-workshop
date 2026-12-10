@@ -239,13 +239,15 @@ Il secondo lo costruite voi, nel vostro repository: `CLAUDE.md`, le skill, il ga
 
 Guardate il riquadro, perché collega questo anello a quello di prima. Le guide sono l'anello del contesto, visto dal lato dello harness. Lo harness aggiunge due cose nuove: i sensori e i vincoli.
 
-## Slide 20 · Guides and sensors (2 minuti)
+## Slide 20 · Guides, sensors and constraints (2 minuti)
 
-Queste due parole sono di Böckeler, e sono il lessico delle due lezioni.
+Guide e sensori sono parole di Böckeler, e sono il lessico delle due lezioni.
 
 Le guide sono feedforward. Agiscono prima dell'azione. L'agente può ignorare una guida.
 
 I sensori sono feedback. Agiscono dopo l'azione, sul risultato. Quando un sensore blocca, l'agente non può ignorarlo.
+
+I vincoli sono limiti. Tolgono un'azione prima che l'agente la possa fare, e l'agente non può ignorarli. Un sensore lascia fare e poi controlla. Un vincolo impedisce. Gli esempi sono una regola `deny` nei permessi e la sandbox. Questa terza parola è nostra, non di Böckeler.
 
 Chi ha fatto controlli automatici riconosce i due termini. Il diagramma a destra mostra l'anello di retroazione: la persona scrive le guide, l'agente cambia il codice, i sensori controllano. Se il controllo fallisce, l'agente legge il fallimento e riprova. Se passa, la persona rivede il resto.
 
@@ -273,7 +275,11 @@ A sinistra un esempio dalla documentazione. In alto c'è un nome e una descrizio
 
 Solo la descrizione occupa contesto sempre. Il corpo entra quando la skill viene chiamata. È la mossa "caricare su richiesta" di prima.
 
-Pensate al modo di lavorare del vostro gruppo, messo in file: come si fa una code review, come si scrive un caso d'uso, come si fa TDD. Nella lezione 2 useremo un insieme di skill come un flusso di lavoro completo.
+Pensate al modo di lavorare del vostro gruppo, messo in file: come si fa una code review, come si scrive un caso d'uso, come si fa TDD.
+
+Chi chiama una skill? Di norma tutti e due. L'agente la chiama quando la descrizione corrisponde al compito. Voi la chiamate con la barra e il nome. Due campi nell'intestazione cambiano questa regola. Con `disable-model-invocation: true` la chiamate solo voi: serve per le azioni con effetti, per esempio un deploy, perché non volete che l'agente decida da solo quando farlo. In questo caso nemmeno la descrizione occupa contesto. Con `user-invocable: false` la chiama solo l'agente: serve per la conoscenza di sfondo, che non è un comando.
+
+Nella lezione 2 useremo un insieme di skill come un flusso di lavoro completo.
 
 ## Slide 23 · Sensors: six checks, one command (3 minuti)
 

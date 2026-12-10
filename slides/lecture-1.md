@@ -594,7 +594,9 @@ The guides are the context ring, seen from the harness side. The harness ring ad
 
 <!-- _class: small -->
 
-# Guides and sensors
+# Guides, sensors and constraints
+
+<style scoped>section { font-size: 21.5px; }</style>
 
 <div class="cols">
 <div>
@@ -602,6 +604,8 @@ The guides are the context ring, seen from the harness side. The harness ring ad
 **Guides** are *feedforward*: they act before the action. The agent can ignore a guide.
 
 **Sensors** are *feedback*: they act after the action, on its result. When a sensor blocks, the agent cannot ignore it.
+
+**Constraints** are *limits*: they remove an action before the agent can do it. The agent cannot ignore them. Examples: a `deny` rule, the sandbox.
 
 <div class="note">
 
@@ -673,7 +677,11 @@ Keep it short. The documentation gives a target of less than 200 lines.
 
 ---
 
+<!-- _class: small -->
+
 # Guide: a skill is a procedure
+
+<style scoped>section { font-size: 21.5px; }</style>
 
 <div class="cols">
 <div>
@@ -702,6 +710,11 @@ A skill is a procedure that the agent loads when the task needs it.
 - The **body** enters when the skill is called: progressive disclosure.
 
 Think of the way of working of your team, as files: how to review code, how to write a use case, how to do TDD.
+
+By default, the agent and you (with `/name`) can call a skill.
+
+- `disable-model-invocation: true`: only you.
+- `user-invocable: false`: only the agent.
 
 <div class="note">
 
