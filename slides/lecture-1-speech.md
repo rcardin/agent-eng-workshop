@@ -209,7 +209,7 @@ E la nota: un diagramma falso inganna l'agente, come inganna un collega nuovo. L
 
 Vediamo come uno strumento realizza le quattro mosse. Vado veloce: i nomi cambiano, le mosse restano.
 
-Selezionare: il file `CLAUDE.md` contiene le istruzioni del progetto e si carica a inizio sessione. Una regola in `.claude/rules/` con un campo `paths` si carica solo quando l'agente tocca i file che corrispondono.
+Selezionare: il file `CLAUDE.md` contiene le istruzioni del progetto e si carica a inizio sessione. Gli altri agenti usano il formato aperto `AGENTS.md`: ne parliamo tra poco. Una regola in `.claude/rules/` con un campo `paths` si carica solo quando l'agente tocca i file che corrispondono.
 
 Caricare su richiesta: una skill è una procedura in un file. All'avvio nel contesto ci sono solo nome e descrizione. Il corpo entra quando la skill viene chiamata.
 
@@ -262,6 +262,8 @@ Leggiamolo. Prima riga: leggi il glossario prima di scrivere una regola di busin
 Quattro osservazioni. Usa i nomi dei pattern che avete studiato: port, adapter, use case. Un nome di pattern porta molto significato in poche parole. Importa il glossario. Nomina il codice legacy, perché altrimenti l'agente copia quello che vede. E dà la definizione di "finito" come un solo comando.
 
 Tenetelo corto. La documentazione dello strumento indica meno di 200 righe.
+
+Una nota sul nome del file. `CLAUDE.md` è il nome che usa Claude Code. Il formato aperto si chiama `AGENTS.md`: lo gestisce la Agentic AI Foundation, sotto la Linux Foundation, e lo leggono Codex, Cursor, Copilot, Gemini CLI e molti altri agenti. Anche le versioni recenti di Claude Code lo leggono, quando nel progetto non c'è un `CLAUDE.md`. Se ci sono tutti e due, Claude Code legge solo `CLAUDE.md`: in quel caso basta una riga `@AGENTS.md` dentro `CLAUDE.md` per importarlo. Il contenuto è lo stesso. Se nel vostro gruppo usate agenti diversi, scrivete `AGENTS.md`.
 
 ## Slide 22 · Guide: a skill is a procedure (2 minuti)
 

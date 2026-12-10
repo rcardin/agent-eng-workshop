@@ -526,7 +526,7 @@ A false diagram misleads the agent, as it misleads a new colleague.
 
 | Move | Realization |
 |---|---|
-| Select | `CLAUDE.md`: project instructions that load at session start. A file in `.claude/rules/` with `paths` loads only when the agent touches matching files |
+| Select | `CLAUDE.md`, or the open format `AGENTS.md`: project instructions that load at session start. A file in `.claude/rules/` with `paths` loads only when the agent touches matching files |
 | Load on demand | A **skill** is a procedure in a file. Only its name and description are in context at startup. Its body enters when it is called |
 | Compress | **Compaction**: a summary replaces the start of a long conversation |
 | Isolate | A **subagent** is a second agent with its own context window. Only its summary returns to the parent |
@@ -627,6 +627,8 @@ Today the sensors are programs: *computational* sensors. Böckeler also describe
 
 # Guide: the project instructions
 
+<style scoped>section { font-size: 21.5px; }</style>
+
 <div class="cols wide-left">
 <div>
 
@@ -662,8 +664,12 @@ adapter → application → domain.
 
 Keep it short. The documentation gives a target of less than 200 lines.
 
+`AGENTS.md` is the open format for this file. Many other agents read it. Claude Code reads it when the project has no `CLAUDE.md`.
+
 </div>
 </div>
+
+<p class="src">AGENTS.md, agents.md. Claude Code documentation: memory</p>
 
 ---
 
@@ -1460,11 +1466,12 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 
 # Bibliography: tools
 
-<style scoped>section { font-size: 17.5px; }</style>
+<style scoped>section { font-size: 16.8px; }</style>
 
 - Claude documentation, 2026. Glossary: https://platform.claude.com/docs/en/about-claude/glossary
 - Claude documentation, 2026. Prompting best practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 - Claude Code documentation, 2026. Memory: https://code.claude.com/docs/en/memory.md
+- AGENTS.md, an open format for the instructions of coding agents. Agentic AI Foundation, Linux Foundation. https://agents.md
 - Claude Code documentation, 2026. Skills: https://code.claude.com/docs/en/skills.md
 - Claude Code documentation, 2026. Hooks: https://code.claude.com/docs/en/hooks.md
 - Claude Code documentation, 2026. Permissions: https://code.claude.com/docs/en/permissions.md
