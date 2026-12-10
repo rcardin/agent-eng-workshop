@@ -157,39 +157,10 @@ const helper = robot({
   front: (hl) => sheet(hl.x - 14, hl.y - 4, -12),
 });
 
-// 8. Raises its hand to ask the person a question.
+// 8. Raises its hand to ask a question.
 const asker = robot({ x: 905, y: 668, color: C.teal, l: 20, r: 150, len: [24, 70] }) +
   `<g transform="translate(962,512)"><path d="M-30,-26 h60 a12,12 0 0 1 12,12 v24 a12,12 0 0 1 -12,12 h-34 l-16,16 l2,-16 h-12 a12,12 0 0 1 -12,-12 v-24 a12,12 0 0 1 12,-12z" fill="${C.mantle}" stroke="${C.text}" stroke-width="2.5" stroke-linejoin="round"/>` +
   `<text x="0" y="10" text-anchor="middle" font-family="'Arial Rounded MT Bold','Helvetica Neue',sans-serif" font-weight="700" font-size="34" fill="${C.teal}">?</text></g>`;
-
-// 9. The person: the lecturer, calm, with a mug, in control.
-// Shaved head, black glasses, short grey beard, black T-shirt.
-const skin = '#f1c8b9';
-const shirt = '#1d1d1d';
-const beard = mix(C.overlay1, skin, 0.15);
-const person = `<g transform="translate(1130,720)">
-  <path d="M-88,6 q0,-92 62,-100 h52 q62,8 62,100z" fill="${shirt}" stroke="${C.overlay1}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M-24,-95 q24,26 48,0z" fill="${skin}" stroke="${C.overlay1}" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="-50" cy="-138" r="9" fill="${skin}" stroke="${C.surface0}" stroke-width="3"/><circle cx="50" cy="-138" r="9" fill="${skin}" stroke="${C.surface0}" stroke-width="3"/>
-  <circle cx="0" cy="-142" r="50" fill="${skin}"/>
-  <path d="M-47,-126 Q-32,-119 -18,-124 Q0,-130 18,-124 Q32,-119 47,-126 A50,50 0 0 1 -47,-126Z" fill="${beard}"/>
-  <circle cx="0" cy="-142" r="50" fill="none" stroke="${C.surface0}" stroke-width="3"/>
-  <path d="M-26,-180 q12,-9 28,-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
-  <path d="M-33,-158 q11,-6 22,-1" fill="none" stroke="${C.surface1}" stroke-width="3.5" stroke-linecap="round"/><path d="M11,-159 q11,-5 22,1" fill="none" stroke="${C.surface1}" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="-22" cy="-140" r="3.6" fill="${C.crust}"/><circle cx="22" cy="-140" r="3.6" fill="${C.crust}"/>
-  <g fill="#fff" fill-opacity="0.14" stroke="${C.crust}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
-    <rect x="-38" y="-151" width="31" height="21" rx="5"/><rect x="7" y="-151" width="31" height="21" rx="5"/>
-    <path d="M-7,-143 q7,-4 14,0" fill="none"/><line x1="-38" y1="-145" x2="-50" y2="-148"/><line x1="38" y1="-145" x2="50" y2="-148"/>
-  </g>
-  <path d="M-10,-112 q10,8 21,-2" fill="none" stroke="${C.crust}" stroke-width="3" stroke-linecap="round"/>
-  <g transform="translate(-62,-52)">
-    <path d="M-6,-34 q-8,-10 0,-20 q8,-10 0,-20" fill="none" stroke="${C.text}" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-    <path d="M10,-36 q-8,-10 0,-20 q6,-8 2,-14" fill="none" stroke="${C.text}" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-    <path d="M20,-18 h10 a9,9 0 0 1 0,22 h-10" fill="none" stroke="${C.peach}" stroke-width="5"/>
-    <rect x="-20" y="-26" width="42" height="40" rx="7" fill="${mix(C.peach, C.crust, 0.35)}" stroke="${C.peach}" stroke-width="3"/>
-    <circle cx="1" cy="18" r="13" fill="${skin}" stroke="${C.surface0}" stroke-width="3"/>
-  </g>
-</g>`;
 
 // ---- Background ---------------------------------------------------------------------------
 
@@ -220,7 +191,6 @@ ${carriers}
 ${dropper}
 ${helper}
 ${asker}
-${person}
 </g>
 </svg>
 `;
