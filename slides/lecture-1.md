@@ -375,6 +375,7 @@ A pattern gives form to a prompt, not content. First write the requirement, then
 ### In the window at step *n*
 
 - The instructions of the tool vendor
+- The definitions of the tools
 - The project instructions
 - Your prompt
 - Each file that the agent read
@@ -466,7 +467,7 @@ Anthropic names it as the primary design principle of Agent Skills. A skill has 
 - **An index, not a manual.** Keep `CLAUDE.md` short. It refers to the documents in `docs/`, and the agent reads one when the task needs it.
 - **Descriptions that say when.** The agent chooses from the description alone: "Use when...".
 - **Rules with a scope.** A rule with `paths` loads only for the files that match.
-- **Tools on demand.** The agent sees the names of the tools. It loads a definition when it needs the tool.
+- **Tools on demand.** The agent sees the names of the tools. It loads a definition when it needs the tool. Claude Code does this for the tools of an MCP server: see the harness part.
 
 <div class="note">
 
@@ -1031,6 +1032,48 @@ In ten rehearsal sessions, no hook had to block. The agent ran `./gate.sh` itsel
 
 ---
 
+<!-- _class: small -->
+
+# Tools from outside: MCP
+
+<div class="cols">
+<div>
+
+The **Model Context Protocol** is an open standard: it connects an agent to external systems. The harness is the **client**. A **server** adds tools: an issue tracker, a database, a browser.
+
+| The server gives | In our terms |
+|---|---|
+| Knowledge: documents, tickets | Guide |
+| Feedback: a browser, logs | Sensor |
+| Each tool | Under the constraints |
+
+<div class="note">
+
+Near to the **Language Server Protocol** (LSP), which connects each editor to each programming language. One protocol, not one adapter for each pair.
+
+</div>
+
+</div>
+<div>
+
+### What it costs
+
+- **Context.** Each tool has a definition. A harness can load the names first, and a definition on demand.
+- **Trust.** A server is third party code. External content can carry a **prompt injection**.
+
+### MCP or a command?
+
+The agent has a shell. With a good command line program, for example `gh`, no tool definition enters the window.
+
+Use a server when no such program exists, or when it must keep a state: a browser session.
+
+</div>
+</div>
+
+<p class="src">Anthropic, "Introducing the Model Context Protocol", 2024. modelcontextprotocol.io. The mapping to our terms and the rule "MCP or a command" are ours.</p>
+
+---
+
 <!-- _class: tight -->
 
 # Harness <span class="tag">Claude Code</span>
@@ -1040,6 +1083,7 @@ In ten rehearsal sessions, no hook had to block. The agent ran `./gate.sh` itsel
 | Instructions | Guide | `CLAUDE.md`, with `@path` imports |
 | Procedures | Guide | `.claude/skills/<name>/SKILL.md` |
 | Agent events | Sensor | Hooks in `.claude/settings.json`. With exit code 2, `PreToolUse` and `Stop` block, and the text on stderr goes to the model. `PostToolUse` only reports: the tool already ran |
+| Tools | Either | An **MCP server** in `.mcp.json` adds tools. Their definitions load on demand |
 | Limits | Constraint | `permissions`: `allow`, `ask`, `deny`. A `deny` rule wins. The sandbox limits the file system and the network |
 | No person | Structure | `claude -p "task"` runs the task without interaction and exits. See lecture 2 |
 
@@ -1049,7 +1093,7 @@ The sensors themselves are not Claude Code. They are Maven, JUnit, ArchUnit, PMD
 
 </div>
 
-<p class="src">Claude Code documentation: memory, skills, hooks, permissions, sandboxing, CLI reference</p>
+<p class="src">Claude Code documentation: memory, skills, hooks, MCP, permissions, sandboxing, CLI reference</p>
 
 ---
 
@@ -1189,6 +1233,7 @@ A project with no tests, no architecture and no documentation has no harness. An
 
 - The agent can **weaken the check**: delete a test, lower a threshold, edit the gate. Review each change to the harness.
 - The agent **runs commands on your machine**, with your permissions. Use permission rules and a sandbox.
+- An **MCP server** is third party code, and its output is text that you did not write: **prompt injection**. Connect only the servers that you trust.
 - A green gate can make you **stop reading**. The sensors remove some errors. They do not remove your responsibility.
 
 </div>
@@ -1296,7 +1341,7 @@ The session must see only the repository. The launcher removes the personal conf
 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
 ```
 
-Without this, a personal `CLAUDE.md` and personal plugins are a hidden harness. They change each run.
+Without this, a personal `CLAUDE.md`, personal plugins and personal MCP servers are a hidden harness. They change each run.
 
 </div>
 </div>
@@ -1450,7 +1495,7 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 
 <!-- _class: bib -->
 
-<style scoped>section { font-size: 15px; }</style>
+<style scoped>section { font-size: 14.4px; }</style>
 
 # Bibliography: concepts
 
@@ -1459,6 +1504,8 @@ The harness is made of things that you know: tests, architecture rules, metrics,
 - D. Horthy. "No Vibes Allowed: Solving Hard Problems in Complex Codebases". AI Engineer Code Summit, 2025. https://ai.engineer/talks/context-engineering-for-complex-codebases
 - K. Hong, A. Troynikov, J. Huber. "Context Rot: How Increasing Input Tokens Impacts LLM Performance". Chroma, 2025. https://research.trychroma.com/context-rot
 - Anthropic. "Equipping agents for the real world with Agent Skills". anthropic.com, 2025. https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+- Anthropic. "Introducing the Model Context Protocol". anthropic.com, 2024. https://www.anthropic.com/news/model-context-protocol
+- Microsoft. Language Server Protocol. https://microsoft.github.io/language-server-protocol/
 - J. Nielsen. "Progressive Disclosure". nngroup.com, 2006. https://www.nngroup.com/articles/progressive-disclosure/
 - M. Hashimoto. "My AI Adoption Journey". mitchellh.com, 2026. https://mitchellh.com/writing/my-ai-adoption-journey
 - Anthropic (M. Grace, J. Hadfield, R. Olivares, J. De Jonghe). "Demystifying evals for AI agents". anthropic.com, 2026. https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents

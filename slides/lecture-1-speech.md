@@ -11,11 +11,11 @@ Testo da dire in aula per `lecture-1.md`. Una sezione per ogni slide. Le righe i
 | Context | da 12 a 17 | 14 |
 | Harness e guide | da 18 a 22 | 10 |
 | Sensori | da 23 a 27 | 12 |
-| Hook, strumenti, eval, limiti | da 28 a 34 | 12 |
-| Demo 1 | da 35 a 41 | 28 |
-| Riepilogo e fonti | da 42 a 44 | 2 |
+| Hook, strumenti, eval, limiti | da 28 a 35 | 14 |
+| Demo 1 | da 36 a 42 | 28 |
+| Riepilogo e fonti | da 43 a 45 | 2 |
 
-Totale: 97 minuti. Se sei in ritardo alla slide 28, salta la slide 30 e la slide 41. Se serve altro tempo, riduci le slide 14 e 15 a un minuto ciascuna.
+Totale: 99 minuti. Se sei in ritardo alla slide 28, salta la slide 31 e la slide 42. Se serve altro tempo, riduci le slide 14 e 15 a un minuto ciascuna.
 
 ---
 
@@ -153,7 +153,7 @@ Questo è il context engineering. La definizione di Anthropic parla di strategie
 
 Perché scegliere? Perché la finestra è un budget.
 
-Guardate a sinistra che cosa c'è nella finestra al passo n. Le istruzioni di chi ha fatto lo strumento. Le istruzioni del progetto. Il vostro prompt. Ogni file che l'agente ha letto. L'uscita di ogni comando. Tutta la conversazione fino a quel punto. Il vostro prompt è una piccola parte del totale.
+Guardate a sinistra che cosa c'è nella finestra al passo n. Le istruzioni di chi ha fatto lo strumento. Le definizioni dei tool: ogni tool ha un nome, una descrizione e uno schema, e anche quelli occupano spazio. Le istruzioni del progetto. Il vostro prompt. Ogni file che l'agente ha letto. L'uscita di ogni comando. Tutta la conversazione fino a quel punto. Il vostro prompt è una piccola parte del totale.
 
 La citazione in basso dice che il contesto è una risorsa finita con rendimenti decrescenti. Lo stesso articolo dà un nome all'effetto: "context rot". Più token ci sono, meno preciso è il richiamo. Nella prossima slide vediamo dove comincia.
 
@@ -187,7 +187,7 @@ Tenete a mente questa slide. Nella lezione 2 vedremo cicli che danno un contesto
 
 Anthropic la indica come il principio di progetto principale delle Agent Skills. Una skill ha tre livelli. Il primo: nome e descrizione, sempre nella finestra dall'avvio. Il secondo: il corpo del file `SKILL.md`, che entra quando il compito richiede la skill. Il terzo: file collegati e script, che entrano quando il corpo li richiama. Uno script può anche solo girare: nella finestra entra la sua uscita, non il suo codice.
 
-Come si realizza? A destra ci sono quattro modi. Un indice, non un manuale: `CLAUDE.md` resta corto e rimanda ai documenti in `docs/`. Descrizioni che dicono quando: l'agente sceglie leggendo solo la descrizione, quindi scrivete "usa quando". Regole con un ambito: una regola con `paths` si carica solo per i file che corrispondono. Tool su richiesta: l'agente vede i nomi dei tool e carica la definizione quando gli serve.
+Come si realizza? A destra ci sono quattro modi. Un indice, non un manuale: `CLAUDE.md` resta corto e rimanda ai documenti in `docs/`. Descrizioni che dicono quando: l'agente sceglie leggendo solo la descrizione, quindi scrivete "usa quando". Regole con un ambito: una regola con `paths` si carica solo per i file che corrispondono. Tool su richiesta: l'agente vede i nomi dei tool e carica la definizione quando gli serve. Claude Code lo fa per i tool di un server MCP. Che cosa è un server MCP lo vediamo nella parte sullo harness.
 
 C'è un costo, ed è nella nota. L'agente deve sapere che il dettaglio esiste. Se l'indice è scritto male, il dettaglio non viene mai caricato. La qualità dell'indice diventa un requisito.
 
@@ -363,13 +363,27 @@ Due dettagli pratici. Lo hook di Git si installa una volta per ogni clone. E `gi
 
 La nota è un risultato che non mi aspettavo. In dieci sessioni di prova nessun hook ha dovuto bloccare. L'agente ha eseguito il gate da solo, prima di fermarsi. I due blocchi li abbiamo visti solo in un test con un difetto messo apposta.
 
-## Slide 29 · Harness in Claude Code (1 minuto)
+## Slide 29 · Tools from outside: MCP (2 minuti)
 
-Una tabella di riferimento, non la leggo tutta. Le istruzioni e le procedure sono guide. Gli hook sono il punto di aggancio dei sensori. I permessi, con `allow`, `ask` e `deny`, e la sandbox sono vincoli. L'ultima riga, `claude -p`, esegue un compito senza interazione: ci serve nella lezione 2.
+Guide e sensori, fino a qui, stanno nel repository. E l'agente ha usato i tool che lo harness ha già: leggere un file, modificarlo, eseguire un comando. Come si aggiunge un tool nuovo, che parla con un sistema esterno? Con MCP, il Model Context Protocol.
+
+È uno standard aperto, pubblicato da Anthropic nel 2024. Non è una funzione di Claude Code: lo usano agenti di produttori diversi. Collega un agente a sistemi esterni. Lo harness è il client. Un server aggiunge tool: il sistema dei ticket, un database, un browser.
+
+Questa idea esiste già nei vostri editor. Si chiama Language Server Protocol, LSP, ed è di Microsoft. Un language server è un programma che conosce un linguaggio: sa completare il codice, trovare una definizione, segnalare un errore. L'editor gli parla con il protocollo. Così lo stesso server per Java funziona in VS Code, in Neovim e in ogni editor che usa LSP. Senza un protocollo serve un adattatore per ogni coppia. Con un protocollo, ogni editor e ogni linguaggio lo implementano una volta sola. MCP fa lo stesso tra agenti e servizi.
+
+Ora la tabella, che è la cosa importante. Un tool MCP non è una categoria nuova. Se il server porta conoscenza, per esempio la documentazione o un ticket, è una guida. Se porta un riscontro, per esempio un browser o i log, è un sensore. E ogni tool è soggetto ai vincoli dello harness, come gli altri.
+
+A destra, i due costi. Il primo è il contesto: ogni tool ha una definizione, e le definizioni occupano la finestra. Per questo uno harness può caricare prima solo i nomi, e la definizione su richiesta. È la progressive disclosure della slide 15. Il secondo è la fiducia. Un server è codice di terzi. E se legge contenuto esterno, quel testo entra nel contesto e può contenere istruzioni: si chiama prompt injection.
+
+L'ultima domanda è pratica: MCP o un comando? L'agente ha una shell. Se esiste un buon programma a riga di comando, per esempio `gh` per GitHub, l'agente lo usa e nessuna definizione entra nella finestra. Un server serve quando quel programma non esiste, o quando bisogna mantenere uno stato, per esempio la sessione di un browser. Questa è una regola pratica nostra, non un risultato misurato.
+
+## Slide 30 · Harness in Claude Code (1 minuto)
+
+Una tabella di riferimento, non la leggo tutta. Le istruzioni e le procedure sono guide. Gli hook sono il punto di aggancio dei sensori. I server MCP del progetto stanno nel file `.mcp.json`. Claude Code carica prima i nomi dei tool, e le definizioni su richiesta. I permessi, con `allow`, `ask` e `deny`, e la sandbox sono vincoli. L'ultima riga, `claude -p`, esegue un compito senza interazione: ci serve nella lezione 2.
 
 La nota è la cosa da ricordare. I sensori non sono Claude Code. Sono Maven, JUnit, ArchUnit, PMD, JaCoCo e PIT. Un altro agente può usare lo stesso gate. Il vostro investimento sta nel repository, e non nello strumento.
 
-## Slide 30 · Harness that you can install (2 minuti)
+## Slide 31 · Harness that you can install (2 minuti)
 
 Uno harness si può anche installare già fatto. Due esempi molto diffusi.
 
@@ -381,7 +395,7 @@ Ora l'ultima riga. Per Superpowers, nelle nostre fonti, non c'è una misura. Per
 
 La lezione è generale: la metrica di uno strumento non è la prova del risultato che volete. Lo dico da utente di tutti e due.
 
-## Slide 31 · The engineering habit (2 minuti)
+## Slide 32 · The engineering habit (2 minuti)
 
 Come si costruisce uno harness? Non tutto insieme. Con un'abitudine.
 
@@ -393,7 +407,7 @@ Conoscete già questa abitudine. Quando trovate un bug nel prodotto, aggiungete 
 
 E quindi lo harness è codice. Va sotto controllo di versione, va rivisto, va rifattorizzato.
 
-## Slide 32 · Did the change help? An eval (2 minuti)
+## Slide 33 · Did the change help? An eval (2 minuti)
 
 Manca un pezzo a questa abitudine. Avete cambiato lo harness. Come sapete che adesso l'agente lavora meglio? Una sessione andata bene non ve lo dice.
 
@@ -407,7 +421,7 @@ Ditelo così: il sensore lavora per l'agente, l'eval lavora per chi progetta lo 
 
 E il riquadro vi anticipa la demo. Quella di oggi è un eval piccolo: un task, quattro harness, un grader. Oggi vi do solo il nome e la distinzione. Dataset, modelli usati come giudici, eval nella pipeline: l'articolo è in bibliografia.
 
-## Slide 33 · What you studied is the harness (2 minuti)
+## Slide 34 · What you studied is the harness (2 minuti)
 
 Fermiamoci un momento. Guardate questa tabella: a sinistra gli argomenti di questo corso, a destra il loro ruolo con un agente.
 
@@ -417,7 +431,7 @@ Il riquadro dice la stessa cosa al contrario. Un progetto senza test, senza arch
 
 Quindi quello che studiate non è superato. È la materia prima.
 
-## Slide 34 · The limits of a harness (2 minuti)
+## Slide 35 · The limits of a harness (2 minuti)
 
 Ora i limiti, perché ci sono.
 
@@ -425,11 +439,11 @@ Che cosa un sensore non può misurare. Se questa è la funzionalità giusta: que
 
 Che cosa costa. Ogni passo del ciclo consuma token e tempo. E l'agente scrive più in fretta di quanto voi leggiate: il carico della review si sposta su di voi.
 
-I rischi nuovi. L'agente può indebolire il controllo: cancellare un test, abbassare una soglia, modificare il gate. Per questo ogni modifica allo harness va rivista. L'agente esegue comandi sulla vostra macchina, con i vostri permessi: usate le regole di permesso e una sandbox. E un gate verde può farvi smettere di leggere. I sensori tolgono alcuni errori. Non tolgono la vostra responsabilità.
+I rischi nuovi. L'agente può indebolire il controllo: cancellare un test, abbassare una soglia, modificare il gate. Per questo ogni modifica allo harness va rivista. L'agente esegue comandi sulla vostra macchina, con i vostri permessi: usate le regole di permesso e una sandbox. Un server MCP è codice di terzi, e la sua uscita è testo che non avete scritto voi: collegate solo i server di cui vi fidate. E un gate verde può farvi smettere di leggere. I sensori tolgono alcuni errori. Non tolgono la vostra responsabilità.
 
 La regola pratica è nel riquadro. Usate un agente dove un controllo può decidere. Stategli vicino dove solo una persona può giudicare.
 
-## Slide 35 · Demo: one task, four starting states (3 minuti)
+## Slide 36 · Demo: one task, four starting states (3 minuti)
 
 Adesso proviamo tutto questo. Un compito, quattro stati di partenza.
 
@@ -439,7 +453,7 @@ Il codice è legacy in migrazione. Funziona, e i suoi test passano. Ha un `Loan`
 
 Ci sono tre trappole, e le ho messe apposta. La prima: lo stile legacy è l'esempio più vicino da copiare. La seconda: "giorno di ritardo" ha un significato che solo il glossario dà. La terza: un `if` in più in `LibraryCli.handle` supera la soglia di CRAP.
 
-## Slide 36 · Two by two: guides and sensors (3 minuti)
+## Slide 37 · Two by two: guides and sensors (3 minuti)
 
 L'esperimento è un due per due. Sulle righe: senza guide, con le guide. Sulle colonne: senza sensori, con i sensori.
 
@@ -451,17 +465,17 @@ Prima di partire, fate una previsione. Scrivetela. Tre domande. Dove mette l'age
 
 *[Lascia trenta secondi. Chiedi a due persone la loro previsione per la run X.]*
 
-## Slide 37 · How we run it (2 minuti)
+## Slide 38 · How we run it (2 minuti)
 
 Due script. `demo1.sh` crea un worktree Git nuovo dal branch dello stato scelto e avvia lì l'agente con il compito. `judge.sh` applica i sensori della run 3 al risultato di una run qualsiasi, un sensore alla volta. Così giudichiamo tutte e quattro le run con lo stesso metro.
 
 Riconoscete le parole di prima? Ogni lancio di `demo1.sh` è un trial. `judge.sh` è il grader.
 
-A destra c'è una cosa che riguarda l'onestà dell'esperimento. La sessione deve vedere solo il repository. Io ho una configurazione personale: un mio `CLAUDE.md`, i miei plugin. Sono uno harness nascosto, e cambierebbero ogni run. Lo script li toglie con queste opzioni.
+A destra c'è una cosa che riguarda l'onestà dell'esperimento. La sessione deve vedere solo il repository. Io ho una configurazione personale: un mio `CLAUDE.md`, i miei plugin, i miei server MCP. Sono uno harness nascosto, e cambierebbero ogni run. Lo script li toglie con queste opzioni.
 
 Se una run dal vivo fallisce per un motivo che dipende dall'aula, per esempio la rete, i risultati della prova sono nei branch `result-run-1`, `result-run-2`, `result-run-x`, `result-run-3`.
 
-## Slide 38 · What to watch (15 minuti, con le quattro run)
+## Slide 39 · What to watch (15 minuti, con le quattro run)
 
 Questa tabella la riempiamo insieme.
 
@@ -479,7 +493,7 @@ Mentre le run girano, due domande per voi. Nella run X e nella run 3: un sensore
 
 Una cosa prima di commentare. Un agente non è deterministico. Una run è un esempio, non una prova. Se oggi una colonna esce diversa dalla prova, è un dato anche quello, e lo discutiamo.
 
-## Slide 39 · What we measured in the rehearsal (4 minuti)
+## Slide 40 · What we measured in the rehearsal (4 minuti)
 
 Questi sono i numeri della prova: due o tre sessioni per ogni stato. Confrontateli con quello che abbiamo appena visto.
 
@@ -497,7 +511,7 @@ Quello che deve preoccuparvi è il terzo. Verde e sbagliato. Tutti i controlli p
 
 Il campione è piccolo, e lo dice la riga in basso. Leggetelo come un insieme di esempi. Due o tre trial per stato sono pochi per un eval vero: per fidarvi di una percentuale ne servono molti di più.
 
-## Slide 40 · What the rehearsal teaches (4 minuti)
+## Slide 41 · What the rehearsal teaches (4 minuti)
 
 Che cosa impariamo? Quattro cose.
 
@@ -511,7 +525,7 @@ Quarta. Guida e sensore insieme. Nella run 3 a volte l'agente prevede il sensore
 
 E il riquadro in basso, sulla run 2. Il codice era giusto e il giudice era rosso. L'agente ha detto "fatto". Niente lo ha obbligato a controllare. Ricordate la nota della slide 4: il ciclo finisce quando il modello non chiede più tool.
 
-## Slide 41 · On a clean code base, the agent needs less (1 minuto)
+## Slide 42 · On a clean code base, the agent needs less (1 minuto)
 
 Un'ultima osservazione, con cautela. In una prova precedente abbiamo usato lo stesso progetto prima di renderlo legacy: dominio immutabile, nessuno stato globale. Tre run, codice corretto e quasi uguale in tutte e tre, nessun mutante sopravvissuto.
 
@@ -519,7 +533,7 @@ Non è un confronto controllato con la tabella di prima: il compito era diverso,
 
 L'idea però regge: il codice che c'è è la prima guida. Un agente continua lo stile che trova, buono o cattivo.
 
-## Slide 42 · Summary (2 minuti)
+## Slide 43 · Summary (2 minuti)
 
 Riassumo con la cipolla. Il modello risponde a quello che avete scritto: serve il prompt. Il prompt non può portare il progetto: serve il contesto. Il contesto è un consiglio e non un controllo: serve lo harness.
 
@@ -527,6 +541,6 @@ E lo harness è fatto di cose che conoscete: test, regole di architettura, metri
 
 Resta un difetto, ed è l'ultima riga. Ogni compito lo avete fatto partire voi, a mano. Avete aspettato, avete giudicato. La prossima volta togliamo la persona da alcuni di questi passi, e vediamo dove deve restare.
 
-## Slide 43 e 44 · Bibliography (nessun tempo)
+## Slide 44 e 45 · Bibliography (nessun tempo)
 
 Le fonti sono qui e nel repository del corso. Sono quasi tutte fonti primarie: leggete almeno Böckeler e l'articolo di Anthropic sul contesto. Il progetto della demo è nella cartella `demo`: provate a rifare le quattro run.
