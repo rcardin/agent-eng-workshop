@@ -196,56 +196,171 @@ The person is at the two ends: the tickets before, the review after.
 
 ---
 
-<!-- _class: out -->
+<!-- _class: small -->
 
-# From a loop to a graph <span class="tag">Claude Code</span>
+# A subagent: an agent that an agent starts <span class="tag">Claude Code</span>
 
-```js
-const queue = await agent(
-  'List the open GitHub issues of this repository that have the label `ready-for-agent`. [...] ' +
-  'For each ticket say if the current branch already has a commit for it [...]', { schema: TICKETS })
-const open = new Map(queue.tickets.filter((t) => !t.committed).map((t) => [t.number, t]))
-const done = queue.tickets.filter((t) => t.committed).map((t) => t.number)
-while (open.size > 0 && done.length - before < MAX_TICKETS) {          // MAX_TICKETS = 6
-  const next = [...open.values()].sort((a, b) => a.number - b.number)
-    .find((t) => t.blockedBy.every((b) => !open.has(b)))
-  if (!next) break
-  const work = await agent(`Implement GitHub issue #${next.number} [...] on the current branch. ` +
-    'Read the file `.claude/skills/implement/SKILL.md` and follow it. [...]', { schema: WORK })
-  const gate = await agent(
-    'Run `./gate.sh` in the `demo` folder. Do not change any file. [...]', { schema: GATE })
-  if (!work.committed || !gate.green) { stopped = true; break }        // a person must look
-  open.delete(next.number); done.push(next.number)
-}
-if (stopped || done.length === 0) return { done, pullRequest: null }   // no pull request from red
-await agent('Push the current branch to `origin` and open a pull request to `main` [...] ' +
-  'Do not merge the pull request: a person reviews it.', { schema: PR })
+<div class="cols">
+<div>
+
+A **subagent** is a second agent that does one task for a **parent**. In lecture 1 it was the move "isolate".
+
+| It has | The effect |
+|---|---|
+| Its own **context** | It does not see the conversation of the parent. It knows only its prompt |
+| Its own **tools** | A reviewer can have tools that only read |
+| One **result** | Only its last message returns to the parent |
+| **Messages** | The parent can continue its work. Subagents with a name can write to each other |
+
+</div>
+<div>
+
+```text
+---
+name: reviewer
+description: Use to review a change against the spec.
+tools: Read, Grep, Glob
+model: sonnet
+---
+You review one change. Change no file.
+Give a list of findings, each with file and line.
 ```
 
-<p class="src">The workflow script of demo 2, shortened. <code>[...]</code> marks a cut in a string. Labels, phases, log lines and null checks are left out, and some lines are joined.</p>
+<p class="cap"><code>.claude/agents/reviewer.md</code>. Below the header: its system prompt.</p>
+
+<div class="fix">
+
+**Why.** The parent stays in the smart zone. Subagents run at the same time. A new reviewer did not write the code.
+
+</div>
+
+<div class="note">
+
+**The cost.** More tokens. No memory at the start. A summary can lose a detail.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Claude Code documentation: subagents, agent teams. https://code.claude.com/docs/en/sub-agents.md</p>
+
+---
+
+<!-- _class: tight -->
+
+# Patterns with subagents
+
+| Pattern | The shape | An example |
+|---|---|---|
+| **Isolate** | A task with much output. Only the summary returns | Tests: only the failures |
+| **Chain** | In sequence. Each one gets the previous output | Implement, then review |
+| **Parallel: sections** | Independent parts of a task, at the same time | Search three modules |
+| **Parallel: votes** | The same task many times, with different prompts | Three reviewers |
+| **Orchestrator, workers** | A parent divides the task and joins the results | A change in many files |
+| **Evaluator, optimizer** | One writes, one judges, in a loop with a limit | A fixer and a reviewer |
+| **Team** | Peers send messages to each other. Experimental | Hypotheses for one bug |
+
+<div class="cols">
+<div class="fix">
+
+The graph of the next slide uses four: **chain**, **votes**, **orchestrator**, **evaluator**.
+
+</div>
+<div class="note">
+
+More agents, more tokens. Use the simplest shape that does the task.
+
+</div>
+</div>
+
+<p class="src">E. Schluntz, B. Zhang, "Building effective agents", Anthropic, 2024. Claude Code documentation: subagents, agent teams. The example column is ours.</p>
 
 ---
 
 <!-- _class: small -->
 
-# The graph, in UML
+# From a loop to a graph
 
 <div class="cols wide-right">
 <div>
 
-- `agent()` starts one agent with its own context. A **schema** makes its answer a typed value.
-- `parallel()` and `pipeline()` run agents at the same time. This script does not use them.
-- The script is an **orchestrator**, close to **Mediator**: only the script knows all the agents. One difference: the agents never call the script.
-- It looks like a pipeline, but the data goes through the repository.
-- The loop and the stop condition are **code**. The data of the queue comes from an agent, with a schema.
+Ralph is one cycle. The next step is a **graph** of agents.
+
+- Each **node** is one subagent. Here a **program** is the parent.
+- The **fork**: the three reviewers run at the same time. They only read.
+- The fixers change files, thus they run one after the other.
+- The loops and the stop conditions are **fixed**. No model decides them.
+- The data goes through the repository.
 
 </div>
 <div>
 
-![UML activity diagram of the workflow. One agent reads the queue. While there is a ticket with no commit and no open blocker, and fewer than 6 tickets are done: one agent implements the ticket in a new context, then a second agent runs the gate and changes no file. If there is no commit or the gate is red, the workflow stops with no pull request and a person must look. When the loop ends and one ticket or more is done, one agent opens the pull request for the review of a person. h:545](assets/workflow.svg)
+![UML activity diagram of the workflow. One agent reads the queue. While there is a ticket with no commit and no open blocker, and fewer than 6 tickets are done: one agent implements the ticket in a new context. Then three reviewers run at the same time, one for the spec, one for the standards and one as an adversary, and they change no file. One skeptic tries to refute each finding. If a finding holds and this is the first review, one fixer for each finding fixes it and commits, and the review runs again. Then one agent runs the gate and changes no file. If the gate is red, the workflow stops with no pull request and a person must look. When the loop ends and one ticket or more is done, one agent opens the pull request with the open findings, for the review of a person. h:545](assets/workflow.svg)
 
 </div>
 </div>
+
+---
+
+<!-- _class: out -->
+
+# The graph, in code <span class="tag">Claude Code</span>
+
+```js
+const review = async (ticket) => {                                 // find, then refute
+  const found = await parallel(['spec', 'standards', 'adversary'].map((lens) =>
+    agent(`Review the change of ticket ${ticket} with the ${lens} lens. Change no file.`)))
+  return agent(`Try to refute each finding. Give back only the findings that hold: ${found}`)
+}
+const tickets = await agent('List the open tickets with the label `ready-for-agent`.')
+for (const ticket of tickets) {                                    // at most 6 tickets
+  await agent(`Implement ticket ${ticket}, test first. Commit.`)  // a new context
+  let findings = await review(ticket)
+  if (findings.length > 0) {
+    for (const finding of findings)                                // one fixer for each finding
+      await agent(`Fix this defect, test first. Commit: ${finding}`)
+    findings = await review(ticket)                                // check again, one time only
+  }
+  leftForThePerson.push(...findings)                               // they go in the pull request
+  const gate = await agent('Run `./gate.sh`. Change no file.')
+  if (!gate.green) return stop()                                   // a person must look
+}
+await agent(`Open a pull request. List ${leftForThePerson}. Do not merge it: a person reviews it.`)
+```
+
+<p class="src">The workflow script of demo 2, made simple to read: it is not correct JavaScript. This version, with the review layers, has not run in a rehearsal yet.</p>
+
+---
+
+<!-- _class: tight -->
+
+# Layered review: find, refute, fix
+
+| Layer | Who | Its job | Without it |
+|---|---|---|---|
+| **Find** | 3 reviewers, in parallel | To find defects, one **lens** each | One set of blind spots |
+| **Refute** | 1 skeptic | To show that a finding is false | A fixer changes correct code |
+| **Fix** | 1 fixer for each finding | A test that fails, the fix, a commit | No second pair of eyes |
+| **Recheck** | The reviewers, one time | The rest goes in the pull request | No end, no limit of cost |
+| **Gate** | The hook, then the loop | The sensors decide, at each commit | A fix breaks what was green |
+
+The lenses: the **spec**, the **standards** of the repository, an **adversary** that tries to break the change.
+
+<div class="cols">
+<div class="fix">
+
+A program does the checks that a program can do. An agent reviews what needs **judgement**: an *inferential* sensor.
+
+</div>
+<div class="note">
+
+All the layers use the same model. No layer finds the Sunday of run X if the spec does not say it.
+
+</div>
+</div>
+
+<p class="src">Our design, not a measured result. Layers with different holes: the Swiss cheese model of James Reason, BMJ, 2000. Inferential sensors: Böckeler 2026.</p>
 
 ---
 
@@ -280,16 +395,137 @@ await agent('Push the current branch to `origin` and open a pull request to `mai
 
 ---
 
+<!-- _class: small -->
+
 # One expensive box
 
-![Diagram of a software factory. A queue of work feeds three loops, each one in a harness. The loops send their output to one review gate, then to production. A person owns the outer loop: the person decides what enters the queue and what ships. w:1040](assets/factory.svg)
+![Diagram of a software factory. A queue of work feeds three build loops of one type, each one in a harness. One ticket goes to one loop. The loops send their output to one review gate, then to production. A person owns the outer loop: the person decides what enters the queue and what ships. w:840](assets/factory.svg)
 
-- To generate code, to test it and to scan it is cheap, and it scales.
-- The **review gate** is judgement. It is the one box that does not scale.
+| Pattern | In the factory |
+|---|---|
+| **Pipes and filters** | Queue, build, gate, production: each stage has one job and gives its output to the next |
+| **Competing consumers** | The loops are copies. Each one takes a different ticket from the same queue |
+| **Bulkhead** | Each loop has its own branch and its own context. A loop that fails stops no other loop |
 
-- The question of each factory: where is a person necessary at the gate?
+The stages before the gate are cheap, and they scale. The **review gate** is judgement: it is the **bottleneck**. Next: loops of **a different type**.
 
-<p class="src">Our drawing, after the figure and the argument in Osmani, "Software Factories, Light and Dark", 2026.</p>
+<p class="src">Our drawing, after the figure and the argument in Osmani, "Software Factories, Light and Dark", 2026. The patterns are our reading: Hohpe and Woolf 2003, Nygard 2007.</p>
+
+---
+
+<!-- _class: small -->
+
+# One gate is not enough: four loops
+
+![Diagram of a software factory with four loops of verification. The queue of work feeds the build, the build sends a pull request to the merge gate, and the merge gate sends the change to production. Loop 1 goes from the merge gate back to the build: findings, fix, check again. Loop 2 goes from production back to the queue: logs, metrics and alerts cause a rollback or a new ticket. Loop 3 goes from a scheduled scan of the code base to the merge gate, as a remediation pull request. Loop 4 collects reviews and outages in a knowledge store and gives guides to the build. w:900](assets/four-loops.svg)
+
+The three build loops are now one box. These four loops are **feedback** paths: they do not build.
+
+<div class="cols">
+<div>
+
+**1 Pull request checks.** On each push. It finds an error before the merge, where the fix is cheapest. The layered review is this loop, for one ticket.
+
+**2 Verification after deploy.** In production. It finds code that passes the checks and fails in real use.
+
+</div>
+<div>
+
+**3 Maintenance.** On a schedule. It finds a new rule, a new vulnerability, the slow drift of complexity.
+
+**4 Knowledge.** All the time. It finds no defect: it gives the lessons of reviews and outages to the agents.
+
+</div>
+</div>
+
+<p class="src">Our drawing and our summary, after Andrew Finch (Sonar), "Building a Safe Software Factory", AI Engineer, 2026. Finch names this "defense in depth". Loop 2 is "very much in its early stages".</p>
+
+---
+
+<!-- _class: small -->
+
+# The merge gate: risk decides who reads
+
+<div class="cols wide-left">
+<div>
+
+Not all changes merge alone: the gate needs **judgement**.
+
+| Risk | Examples | Human approvals |
+|---|---|---|
+| **Low** | Docs, internal features, additions behind a flag | None, if the automated review and the security checks are green |
+| **Medium** | Usual product changes, sensitive areas | One person |
+| **High** | The code of highest risk | Two people |
+
+- The level comes from **the change, not the author**.
+- "Agent approvals don't count as human approvals."
+- An approval is good for **one commit**.
+
+<div class="note">
+
+One team reports on itself, and it sells the reviewer. Run X was **green and wrong**: a person decides what is low risk.
+
+</div>
+
+</div>
+<div>
+
+![UML activity diagram of the merge gate. The agent opens the pull request. The checks run: tests, static analysis, AI review, security, the ticket, the rules of the team. The evidence is written on the pull request: findings, results, level of risk. The merge gate compares the evidence with the criteria of the team. If they are not met, the agent pushes a fix and the checks run again. If they are met, the level of risk of the change decides: with low risk the change merges and no person reads it, with medium risk one person approves, with high risk two people approve. h:520](assets/merge-gate.svg)
+
+</div>
+</div>
+
+<p class="src">Table and quotation: the Claude Code team (Anthropic), in Osmani, "How the Claude Code team does code review", 2026. Our drawing, after that policy and Finch 2026.</p>
+
+---
+
+<!-- _class: small -->
+
+# A factory sees itself, and improves itself
+
+<div class="cols">
+<div>
+
+### Observability
+
+You can say what the factory did, and why, from the data that it writes.
+
+- **Each session**: tool calls, tokens, cost.
+- **Each ticket**: red gates, findings, fix rounds.
+- **The factory**: the wait time at the gate.
+
+<div class="note">
+
+Our rehearsal: "The logs do not show the steps inside each ticket". We could not count the red gates.
+
+</div>
+
+</div>
+<div>
+
+### Self-improvement
+
+A failure changes the **harness**, not only the code. It is loop 4, and the engineering habit of lecture 1.
+
+- A lesson becomes a **guide** or a **sensor**. An agent can write it, as a pull request through the gate.
+- An **eval** says if the change helped. Each incident becomes a task of the eval.
+
+<div class="fail">
+
+An agent that writes its own rules can make its checks weaker. A person approves each change to the checks.
+
+</div>
+
+<div class="fix">
+
+A factory improves only what it measures. Observability comes first.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Our summary, not a result. Loop 4: Finch 2026. The engineering habit: Hashimoto 2026, lecture 1. Guides and sensors: Böckeler 2026. Incidents as an eval: the Claude Code team, in Osmani 2026.</p>
 
 ---
 
@@ -306,9 +542,19 @@ await agent('Push the current branch to `origin` and open a pull request to `mai
 
 > A dark software factory: "code ships that no human has read, verified only by other machines." [...] "But if people stop reading, they'll stop understanding your software."
 
-Dan Shapiro counts levels 0 to 5, as for cars. Level 5 is the dark factory: "a black box that turns specs into software". He says that "almost everyone tops out" at level 3, where "Your life is diffs".
+Andrew Finch (Sonar) gives a third position: "the factory runs dim, not dark". The next slide shows the way from light to dark, in levels.
 
-<p class="src">Addy Osmani, "Software Factories, Light and Dark", 20 July 2026. The table is our summary. Osmani names the risk of the dark factory "comprehension debt". Dan Shapiro, "The Five Levels", 23 January 2026.</p>
+<p class="src">Addy Osmani, "Software Factories, Light and Dark", 20 July 2026. The table is our summary. Osmani names the risk of the dark factory "comprehension debt". Finch, "Building a Safe Software Factory", 2026.</p>
+
+---
+
+# Five levels, from your editor to the dark factory
+
+![Six cards on a rising arrow, from level 0 to level 5, each one with a comparison with a car. Level 0, your parents' Volvo: you write all the code and the AI is a search engine. Level 1, cruise control: you give small tasks to an AI intern, such as a unit test or a docstring. Level 2, autopilot on the highway: you pair with the AI like a colleague, it feels like the end and it is not. Level 3, a Waymo with a safety driver: you are a manager and you review code all day, your life is diffs, and almost everyone tops out here. Level 4, a robotaxi: you write the spec, you leave for 12 hours, then you look at the tests. Level 5, not a car any more: a black box that turns specs into software, the dark factory. The cards become darker as the level increases. The arrow says: more work for the agent, less code that a person reads. w:1120](assets/levels.svg)
+
+Shapiro, on level 2: "and every level after it, feels like you are done. But you are not done."
+
+<p class="src">Our drawing. Levels, cars and quotations: Dan Shapiro, "The Five Levels", 23 January 2026. The levels start at 0, as for cars. The text on the arrow is ours.</p>
 
 ---
 
@@ -389,6 +635,20 @@ One proposal: **AI-DLC** (AWS, 2025). The AI proposes and the team decides, in t
 
 ---
 
+<!-- _class: divider -->
+
+# Specifications
+
+The onion is complete. Each ring needs the same input: **what** must the agent build?
+
+- A **loop** needs tasks that a check can decide.
+- A **factory** needs a queue of work.
+- A **lifecycle** needs a person who decides what to build.
+
+The answer is the same for the three: a **specification**. This section is about the techniques to write one.
+
+---
+
 <!-- _class: small -->
 
 # Spec driven development
@@ -441,6 +701,59 @@ queue of that book
 
 ---
 
+<!-- _class: small -->
+
+# A spec that runs: Gherkin
+
+<div class="cols">
+<div>
+
+EARS says what the system shall do. **Gherkin** adds one example with real values: `Given`, `When`, `Then`.
+
+```gherkin
+Feature: Late fees
+  Rule: A Sunday is never a late day
+
+    Scenario: A late return over a weekend
+      Given a student loan that is due on a Friday
+      When the member returns the book on the next Monday
+      Then the late fee is "1.00 EUR"
+```
+
+**Cucumber** binds each step to code:
+
+```java
+@Then("the late fee is {string}")
+public void theLateFeeIs(String text) {
+  assertThat(fee.toString()).isEqualTo(text);
+}
+```
+
+</div>
+<div>
+
+### Why it matters here
+
+- Run X was **green and wrong**: Friday to Monday cost 1.50 EUR. This scenario asks for 1.00 EUR.
+- The Sunday rule was in a **guide**, `docs/domain.md`. In a scenario it is a **sensor**, and the gate can run it.
+
+### Who writes the scenario
+
+If the agent writes the scenario and the code, the same error is in the two. **The person approves each scenario**: one answer of the grilling can become one scenario.
+
+<div class="note">
+
+**Not in demo 2.** Try it: ask `/to-tickets` for criteria in Gherkin, add Cucumber to `gate.sh`, run the task of run X again.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">cucumber.io/docs/gherkin/reference. Dan North, "Introducing BDD", 2006. The scenario and the step are our example: we did not run them.</p>
+
+---
+
 <!-- _class: tight -->
 
 # Three levels of "spec driven", and a debate
@@ -471,7 +784,7 @@ Matt Pocock publishes his way of working as a set of small **skills**.
 | 1 | `grill-me`, `grill-with-docs` | The agent **interviews you** until all the decisions are made | You |
 | 2 | `to-spec` | The agent writes the result of the interview as a spec, in the issue tracker | The agent writes, you read |
 | 3 | `to-tickets` | The spec becomes tickets. Each ticket is a thin vertical slice | You approve the list |
-| 4 | `implement` | One ticket for each new context. It uses `tdd`, then `code-review` | The sensors, then you |
+| 4 | `implement` | One ticket for each new context. It uses `tdd`, then `code-review`. In our workflow the review layers take the place of `code-review` | The sensors, then you |
 
 > "Approaches like GSD, BMAD, and Spec-Kit try to help by owning the process. But while doing so, they take away your control and make bugs in the process hard to resolve."
 > <small>Matt Pocock, README of mattpocock/skills</small>
@@ -568,7 +881,7 @@ The library of demo 1, in the state of run 3: guides, sensors, gate. Plus seven 
 1. **Grilling**: `/grill-me`. Round 1 live, the teacher answers. Rounds 2 and 3 recorded.
 2. **Spec**: `/to-spec` writes it as a GitHub issue.
 3. **Tickets**: `/to-tickets` makes 4 issues with their blockers.
-4. **Workflow**: one new agent for each ticket, then the gate. Recorded.
+4. **Workflow**: one new agent for each ticket, the review layers, then the gate. Recorded.
 5. **Pull request**: the person reviews.
 
 </div>
@@ -639,14 +952,16 @@ In round 3 the agent asked a question that we did not prepare: does the day of t
 
 ### In the workflow
 
-- Does each ticket start with a new context?
-- Who runs the gate after each ticket?
+- Is the context new for each ticket?
+- Which findings does the skeptic refute?
+- Who runs the gate, and when?
 - Where is the state of the loop?
 
 ### In the pull request
 
 - How much must the person read?
-- Is there a result that is **green and wrong**?
+- Which findings stay open?
+- Is a result **green and wrong**?
 
 </div>
 </div>
@@ -668,7 +983,7 @@ Make a prediction: how many questions before the first line of code?
 | Final gate | Run by us: `GATE: OK`. 60 tests, 70 of 70 mutants killed, worst CRAP score 7.0 |
 | Pull request | Open, not merged. 505 lines of code and 784 of tests in `src`. It also contains the setup of the demo: 2,042 lines in 40 files |
 
-<p class="src">3 December 2026, Claude Opus 5.5, isolated configuration, one run: a single sample. The answers came from a script that the teacher approved before; in round 3 they accepted the recommendations of the agent. Issues and pull request: github.com/rcardin/agent-eng-workshop/issues/1 and /pull/6.</p>
+<p class="src">3 December 2026, Claude Opus 5.5, isolated configuration, one run: a single sample. That workflow had no review layers: one agent implemented each ticket and called <code>code-review</code> itself, then a second agent ran the gate. The answers came from a script that the teacher approved before; in round 3 they accepted the recommendations of the agent. Issues and pull request: github.com/rcardin/agent-eng-workshop/issues/1 and /pull/6.</p>
 
 ---
 
@@ -692,7 +1007,7 @@ Run 1 stopped: in `claude -p` mode, background work is stopped 10 minutes after 
 
 ### The gate is not a report
 
-A second agent ran the gate after each ticket. Then we ran it. No sensor changed. The glossary and the class diagram got the new terms, as the spec asked.
+In the rehearsal a second agent ran the gate after each ticket. Then we ran it. No sensor changed. The glossary and the class diagram got the new terms, as the spec asked.
 
 ### The last gate is a person
 
@@ -707,7 +1022,7 @@ The state of a loop is in Git and in the tracker, not in a context window.
 </div>
 </div>
 
-<p class="src">Rehearsal of 3 December 2026. The logs do not show the steps inside each ticket, thus we do not count the red gates inside a ticket. A review found that the first version of the script opened a pull request also after a red gate. We fixed it after the rehearsal; the fixed version has not run again.</p>
+<p class="src">Rehearsal of 3 December 2026. The logs do not show the steps inside each ticket, thus we do not count the red gates inside a ticket. A review found that the first version of the script opened a pull request also after a red gate. We fixed it after the rehearsal. Then we added the review layers. The script of today has not run in a rehearsal.</p>
 
 ---
 
@@ -836,6 +1151,7 @@ The authors say that this second analysis shows no causal link. The sample is sm
 - **Judgement.** Is this the right thing to build? Is this design good, or only permitted?
 - **Domain knowledge.** In run X all the sensors were green, and a Sunday cost money. Only a person who knows the library can see that.
 - **Accountability.** An agent cannot answer for a failure in production. You approve the change, thus you answer for it.
+- **The why.** Product intent, trade-offs, business decisions. The knowledge loop starts from a person.
 - **Learning.** You cannot review what you do not understand.
 
 </div>
@@ -912,7 +1228,7 @@ In your project, you decide how to use an agent. Say what you did, and what you 
 | Prompt | The model answers what you wrote | Requirements |
 | Context | A prompt cannot carry the project | Documentation, glossary, UML diagrams |
 | Harness | Knowledge is not a check | Tests, architecture rules, a gate |
-| Loop | A person starts each session | Small tasks, a new context, a stop condition |
+| Loop | A person starts each session | Small tasks, a new context, review layers, a stop condition |
 | Factory | One loop, one queue | Many loops, one review gate |
 | Lifecycle | Fast work on the wrong thing | Requirements elicitation before, validation after |
 
@@ -942,8 +1258,14 @@ Each outer ring is only as good as the rings inside it. You decide what to build
 - Sandeco Macedo, "Stop Hand-Holding Your Coding Agent: Engineering the Loops that Replace Step-by-Step Prompting", arXiv 2607.00038, 28 June 2026. https://arxiv.org/abs/2607.00038
 - Dan Shapiro, "The Five Levels: from Spicy Autocomplete to the Dark Factory" (levels 0 to 5), 23 January 2026. https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/
 - Justin McCarthy, "Software Factories And The Agentic Moment", StrongDM, 6 February 2026. https://factory.strongdm.ai/
+- Andrew Finch (Sonar), "Building a Safe Software Factory", talk, AI Engineer, 2026. https://www.youtube.com/watch?v=c3Zw3I_aowU
+- Addy Osmani, "How the Claude Code team does code review", article on X, 26 October 2026. https://x.com/addyosmani/status/2114604912520921136
 - Paul Iusztin, "Inside a Software Factory", O'Reilly Radar, 4 September 2026. https://www.oreilly.com/radar/inside-a-software-factory/
 - Anthropic, Claude Code documentation: workflows, subagents, worktrees, hooks. https://code.claude.com/docs
+- Gregor Hohpe, Bobby Woolf, "Enterprise Integration Patterns", Addison-Wesley, 2003 (pipes and filters, competing consumers).
+- Michael Nygard, "Release It!", Pragmatic Bookshelf, 2007 (bulkhead).
+- Eliyahu Goldratt, Jeff Cox, "The Goal", North River Press, 1984 (the bottleneck, the theory of constraints).
+- James Reason, "Human error: models and management", BMJ 320, 2000 (the Swiss cheese model). https://doi.org/10.1136/bmj.320.7237.768
 - Lecture 1 and its sources: Böckeler, "Harness engineering for coding agent users", 2026; Anthropic, "Effective context engineering for AI agents", 2025; Anthropic, "Building effective agents", 2024.
 
 ---
@@ -960,6 +1282,7 @@ Each outer ring is only as good as the rings inside it. You decide what to build
 - Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html
 - François Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", Marmelab, 12 November 2025. https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html
 - Marc Brooker, "Spec Driven Development isn't Waterfall", 2026. https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec
+- Cucumber, Gherkin reference. https://cucumber.io/docs/gherkin/reference/ . Dan North, "Introducing BDD", 2006. https://dannorth.net/introducing-bdd/
 - Matt Pocock, skills repository (MIT). https://github.com/mattpocock/skills
 - Matt Pocock, "Full Walkthrough: Workflow for AI Coding", AI Engineer Europe 2026. https://ai.engineer/talks/ai-coding-workflow
 - Matt Pocock, "Tracer Bullets: Keeping AI Slop Under Control", 2026. https://www.aihero.dev/tracer-bullets

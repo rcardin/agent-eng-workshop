@@ -6,7 +6,7 @@ skinparam nodesep 14
 left to right direction
 rectangle "**Person**\nowns the\nouter loop" as P #FFFFFF
 rectangle "Queue\nof work" as Q
-rectangle "Loops, each one in a harness" as F #FFFFFF {
+rectangle "Build: loops of one type, each one in a harness" as F #FFFFFF {
   rectangle "Loop" as L1
   rectangle "Loop" as L2
   rectangle "Loop" as L3
@@ -14,7 +14,7 @@ rectangle "Loops, each one in a harness" as F #FFFFFF {
 rectangle "**Review**\n**gate**" as G #FFFFFF;line:6B126F;text:6B126F
 rectangle "Production" as PR
 Q --> L1
-Q --> L2
+Q --> L2 : one ticket\nfor one loop
 Q --> L3
 L1 --> G
 L2 --> G

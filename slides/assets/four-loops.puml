@@ -1,0 +1,22 @@
+@startuml four-loops
+!include unipd.iuml
+skinparam defaultFontSize 20
+skinparam ranksep 60
+skinparam nodesep 30
+left to right direction
+rectangle "Queue\nof work" as Q
+rectangle "Build:\nagents in loops" as B
+rectangle "**Merge**\n**gate**" as G #FFFFFF;line:6B126F;text:6B126F
+rectangle "Production" as P
+rectangle "Scan of the\ncode base,\non a schedule" as S #FFFFFF
+rectangle "Knowledge:\ndocs, rules,\nlessons" as K #FFFFFF
+Q --> B
+B --> G : pull request
+G --> P : merge, deploy
+G -[#6B126F,bold]-> B : **1** findings:\nfix, check again
+P -[#6B126F,bold]-> Q : **2** logs, metrics, alerts:\nroll back, or a new ticket
+S -[#6B126F,bold]-> G : **3** remediation\npull request
+G -[#6B126F,dashed]-> K : reviews
+P -[#6B126F,dashed]-> K : outages
+K -[#6B126F,bold]-> B : **4** guides
+@enduml

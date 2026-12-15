@@ -1,0 +1,20 @@
+@startuml merge-gate
+!include unipd.iuml
+skinparam defaultFontSize 20
+start
+:**Agent**: open the pull request;
+repeat
+  :**Checks**: tests, static analysis, AI review,\nsecurity, the ticket, the rules of the team;
+  :Write the **evidence** on the pull request:\nfindings, results, level of risk;
+  backward :**Agent**: push a fix;
+repeat while (**Merge gate**: does the evidence\nmeet the criteria of the team?) is (no) not (yes)
+switch (Level of risk of the change?)
+case (low)
+  :Merge.\nNo person\nreads it;
+case (medium)
+  :**One person**\napproves;
+case (high)
+  :**Two people**\napprove;
+endswitch
+stop
+@enduml

@@ -12,7 +12,8 @@
 #   2. /to-spec       (confirm the test seams; it publishes the spec as a GitHub issue)
 #   3. /to-tickets    (approve the breakdown; it publishes the tickets)
 #   4. Run the workflow implement-tickets
-#      (one fresh agent for each ticket, a second agent runs the gate, then a pull request)
+#      (for each ticket: one fresh agent implements it, three reviewers and a skeptic review it,
+#      one fixer for each finding, one agent runs the gate. Then a pull request)
 #   5. review the pull request yourself. The workflow does not merge it.
 #
 # The workflow keeps its state in Git: if it stops, start it again and it goes on from the first

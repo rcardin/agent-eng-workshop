@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 488" role="img" aria-labelledby="t d" font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
+  <title id="t">The five levels of Dan Shapiro, on a rising arrow</title>
+  <desc id="d">Six cards on a rising arrow, from level 0 to level 5. The cards become darker as the level increases. Level 5 is the dark factory.</desc>
+  <polygon points="8.0,440.5 1128.0,233.8 1120.0,210.5 1189.0,242.5 1136.0,297.0 1128.0,273.8 8.0,480.5" fill="#9b0014"/>
+  <text transform="translate(560,365.6) rotate(-10.46)" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700" letter-spacing="1">MORE WORK FOR THE AGENT, LESS CODE THAT A PERSON READS</text>
+  <rect x="10" y="224" width="188" height="172" rx="8" fill="#ffffff" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="24" y="258" fill="#9b0014" font-size="24" font-weight="700">Level 0</text>
+  <text x="24" y="280" fill="#4a4a49" font-size="14.5" font-style="italic">Your parents' Volvo</text>
+  <text x="24" y="310" fill="#1d1d1d" font-size="17">You write all the</text>
+  <text x="24" y="332" fill="#1d1d1d" font-size="17">code. The AI is a</text>
+  <text x="24" y="354" fill="#1d1d1d" font-size="17">search engine.</text>
+  <rect x="205" y="188" width="188" height="172" rx="8" fill="#f4f4f4" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="219" y="222" fill="#9b0014" font-size="24" font-weight="700">Level 1</text>
+  <text x="219" y="244" fill="#4a4a49" font-size="14.5" font-style="italic">Cruise control</text>
+  <text x="219" y="274" fill="#1d1d1d" font-size="17">You give small tasks</text>
+  <text x="219" y="296" fill="#1d1d1d" font-size="17">to an “AI intern”:</text>
+  <text x="219" y="318" fill="#1d1d1d" font-size="17">a unit test,</text>
+  <text x="219" y="340" fill="#1d1d1d" font-size="17">a docstring.</text>
+  <rect x="400" y="152" width="188" height="172" rx="8" fill="#e8e8e8" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="414" y="186" fill="#9b0014" font-size="24" font-weight="700">Level 2</text>
+  <text x="414" y="208" fill="#4a4a49" font-size="14.5" font-style="italic">Autopilot on the highway</text>
+  <text x="414" y="238" fill="#1d1d1d" font-size="17">You pair with the AI</text>
+  <text x="414" y="260" fill="#1d1d1d" font-size="17">“like a colleague”.</text>
+  <text x="414" y="282" fill="#1d1d1d" font-size="17">It feels like the end.</text>
+  <text x="414" y="304" fill="#1d1d1d" font-size="17">It is not.</text>
+  <rect x="595" y="116" width="188" height="172" rx="8" fill="#d2d2d1" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="609" y="150" fill="#9b0014" font-size="24" font-weight="700">Level 3</text>
+  <text x="609" y="172" fill="#4a4a49" font-size="14.5" font-style="italic">A Waymo, a safety driver</text>
+  <text x="609" y="202" fill="#1d1d1d" font-size="17">You are a manager.</text>
+  <text x="609" y="224" fill="#1d1d1d" font-size="17">You review code</text>
+  <text x="609" y="246" fill="#1d1d1d" font-size="17">all day: “Your life</text>
+  <text x="609" y="268" fill="#1d1d1d" font-size="17">is diffs”.</text>
+  <text x="689.0" y="84" text-anchor="middle" fill="#6b126f" font-size="16" font-weight="700">“almost everyone</text>
+  <text x="689.0" y="104" text-anchor="middle" fill="#6b126f" font-size="16" font-weight="700">tops out here”</text>
+  <rect x="790" y="80" width="188" height="172" rx="8" fill="#4a4a49" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="804" y="114" fill="#ffffff" font-size="24" font-weight="700">Level 4</text>
+  <text x="804" y="136" fill="#d2d2d1" font-size="14.5" font-style="italic">A robotaxi</text>
+  <text x="804" y="166" fill="#ffffff" font-size="17">You write the spec.</text>
+  <text x="804" y="188" fill="#ffffff" font-size="17">You leave for 12</text>
+  <text x="804" y="210" fill="#ffffff" font-size="17">hours. Then you</text>
+  <text x="804" y="232" fill="#ffffff" font-size="17">look at the tests.</text>
+  <rect x="985" y="44" width="188" height="172" rx="8" fill="#1d1d1d" stroke="#9b0014" stroke-width="1.5"/>
+  <text x="999" y="78" fill="#ffffff" font-size="24" font-weight="700">Level 5</text>
+  <text x="999" y="100" fill="#d2d2d1" font-size="14.5" font-style="italic">Not a car any more</text>
+  <text x="999" y="130" fill="#ffffff" font-size="17">“A black box that</text>
+  <text x="999" y="152" fill="#ffffff" font-size="17">turns specs into</text>
+  <text x="999" y="174" fill="#ffffff" font-size="17">software.”</text>
+  <text x="1079.0" y="32" text-anchor="middle" fill="#1d1d1d" font-size="16" font-weight="700">the dark factory</text>
+</svg>
