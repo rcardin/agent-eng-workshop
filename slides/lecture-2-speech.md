@@ -8,13 +8,13 @@ Testo da dire in aula per `lecture-2.md`. Una sezione per ogni slide. Le righe i
 |---|---|---|
 | Apertura e riepilogo della lezione 1 | da 1 a 3 | 5 |
 | Loop, subagent, grafo e review a strati | da 4 a 12 | 16 |
-| Software factory e ciclo di vita | da 13 a 21 | 15 |
-| Specifiche: spec driven development, Gherkin, grilling | da 22 a 28 | 12 |
-| Demo 2 | da 29 a 33 | 28 |
-| Prove empiriche e ruolo della persona | da 34 a 39 | 15 |
-| Messaggio finale, mappa, fonti | da 40 a 44 | 5 |
+| Software factory e ciclo di vita | da 13 a 23 | 18 |
+| Specifiche: spec driven development, casi d'uso, Gherkin, grilling | da 24 a 31 | 14 |
+| Demo 2 | da 32 a 36 | 28 |
+| Prove empiriche e ruolo della persona | da 37 a 42 | 15 |
+| Messaggio finale, mappa, fonti | da 43 a 47 | 5 |
 
-Totale: 96 minuti, sei più dei 90 disponibili. Per rientrare: riduci la slide 24 su Gherkin a una frase, leggi solo tre righe della slide 9 sui pattern, della slide 17 di' solo il riquadro verde, e della slide 19 leggi solo i livelli 3 e 5. Se sei in ritardo alla slide 34, tieni solo la nota gialla delle slide 34 e 35 e vai alla 36.
+Totale: 101 minuti, undici più dei 90 disponibili. Per rientrare: riduci la slide 27 su Gherkin a una frase, leggi solo tre righe della slide 9 sui pattern, della slide 17 di' solo il riquadro verde, della slide 19 leggi solo i livelli 3 e 5, e della slide 22 su AI-DLC di' solo lo schema e la nota gialla. Se sei in ritardo alla slide 37, tieni solo la nota gialla delle slide 37 e 38 e vai alla 39.
 
 ---
 
@@ -284,11 +284,41 @@ La risposta: progettare tutto il ciclo di vita attorno agli agenti. Chi decide c
 
 L'anello esterno non è uno strumento. È un processo, con una persona ai suoi cancelli.
 
-Una proposta concreta è AI-DLC, di AWS, del 2025. L'idea: l'AI propone e il gruppo decide, in tre fasi. Inception, construction, operations.
-
 È la stessa cosa di una factory? No. La factory è la macchina. Il ciclo di vita è il processo che dice che cosa costruisce la macchina e chi lo accetta.
 
-## Slide 22 · Specifications (1 minuto)
+Come è fatto un processo di questo tipo? Guardiamo una proposta concreta.
+
+## Slide 22 · One proposal: AI-DLC (2 minuti)
+
+AI-DLC, di AWS, del 2025. Parte da uno schema solo, che si ripete per ogni attività: l'AI prepara un piano, fa domande, e costruisce solo dopo che una persona ha validato.
+
+Le fasi sono tre. *[Indica le righe della tabella.]*
+
+Inception. L'AI parte dall'intento di business e propone requisiti, storie e unità di lavoro. Tutto il gruppo risponde alle domande e valida le proposte. Loro lo chiamano mob elaboration.
+
+Construction. L'AI propone architettura logica, modello di dominio, codice e test. Il gruppo prende le decisioni tecniche e di architettura, in tempo reale. Mob construction.
+
+Operations. L'AI gestisce infrastructure as code e deploy. Il gruppo supervisiona.
+
+Due dettagli. Primo: il contesto resta. Piani, requisiti e artefatti di design sono salvati nel repository, e ogni fase dà più contesto alla successiva. Lo riconoscete: è l'anello del contesto della lezione 1. Secondo: al posto degli sprint ci sono i bolt, cicli di ore o giorni e non di settimane.
+
+Come leggerlo. È il metodo di un fornitore, e il post non riporta misure. Tenete la forma: in ogni fase l'AI propone e una persona decide.
+
+## Slide 23 · The lifecycle on our map (1 minuto)
+
+Mettiamo le tre fasi sulla nostra mappa. Il loop e la factory sono il centro del ciclo di vita. Il ciclo di vita aggiunge un prima e un dopo.
+
+Prima: l'elicitazione dei requisiti. Specifica, grilling, ticket. È la prossima sezione. Qui la persona decide che cosa costruire.
+
+Durante: loop, factory, gate di merge. Qui la persona approva la modifica, quando il rischio non è basso.
+
+Dopo: il deploy, e poi il loop 2 di Finch. Log, metriche e allarmi tornano nella coda. Qui la persona accetta il risultato: risponde al bisogno?
+
+Conoscete già le due parole. Verifica: costruiamo il prodotto nel modo giusto? Lo possono decidere i sensori. Validazione: costruiamo il prodotto giusto? Lo può decidere solo una persona che conosce il bisogno.
+
+Una nota onesta. Il dopo è la parte più giovane. Finch dice che il loop 2 è ai primi passi, il post su AI-DLC dedica una frase alle operations, e la nostra demo 2 si ferma alla pull request.
+
+## Slide 24 · Specifications (1 minuto)
 
 La cipolla è completa. Cambiamo argomento, e ve lo dico in modo esplicito: questa è una sezione nuova.
 
@@ -298,7 +328,7 @@ La risposta è la stessa per tutti e tre: una specifica. Non appartiene a un ane
 
 Le prossime slide sono le tecniche per scriverne una. Due strade, e poi le confrontiamo.
 
-## Slide 23 · Spec driven development (2 minuti)
+## Slide 25 · Spec driven development (2 minuti)
 
 Il modo più discusso di scrivere una specifica per un agente si chiama spec driven development. L'idea: la specifica è il primo artefatto. Il codice viene da lei.
 
@@ -308,7 +338,19 @@ Kiro, di AWS, usa tre file: requisiti, design, compiti. I criteri di accettazion
 
 Vi sembra familiare? È analisi dei requisiti con una forma rigida. In tutti e due gli strumenti l'agente scrive la bozza, e voi la rivedete.
 
-## Slide 24 · A spec that runs: Gherkin (1 minuto, si può saltare)
+## Slide 26 · Spec driven with use cases: the AI Unified Process (2 minuti)
+
+C'è un terzo strumento, e questo lo conoscete già. Si chiama AI Unified Process, di Simon Martinelli. Parte dallo Unified Process: i casi d'uso sono la specifica, e le quattro fasi restano, da Inception a Transition.
+
+A sinistra il diagramma dei casi d'uso, come lo avete disegnato a lezione. Un attore, il socio. Tre casi d'uso: prendere in prestito, restituire, prenotare. E un quarto, pagare la multa, che estende la restituzione: succede solo se c'è un ritardo. In AIUP il diagramma è un file PlantUML nel repository. Accanto ci sono la visione e il modello delle entità, che è un diagramma ER.
+
+A destra la descrizione di un caso d'uso. È un file Markdown, uno per caso d'uso. Leggetelo: attore primario, precondizione, scenario principale a passi numerati, flusso alternativo, regole di business. Il flusso alternativo è il punto di estensione: se la multa non è zero, si passa al caso d'uso del pagamento. Guardate l'ultima riga: una domenica non è mai un giorno di ritardo. È la regola della run X. Qui non sta in un glossario: sta nella specifica, con un identificatore.
+
+Due cose sono nuove rispetto a quello che avete studiato. La prima: la bozza la scrive l'agente, con una skill, e il caso d'uso ha uno stato. Nasce Draft, e arriva a Done. La seconda: ogni test porta il nome del suo caso d'uso, con un'annotazione. Così si può andare dal requisito al test, e dal test al requisito.
+
+Il diagramma e il caso d'uso sono un nostro esempio sulla biblioteca. Hanno le sezioni che il tutorial di AIUP elenca. Noi AIUP non l'abbiamo eseguito.
+
+## Slide 27 · A spec that runs: Gherkin (1 minuto, si può saltare)
 
 *[Se sei in ritardo: di' solo la prima frase e la nota gialla, poi vai avanti.]*
 
@@ -324,13 +366,15 @@ Attenzione a chi scrive lo scenario. Se l'agente scrive lo scenario e il codice,
 
 Nella demo 2 non c'è. Ve lo lascio come esercizio: chiedete i criteri di accettazione in Gherkin, aggiungete Cucumber al gate, e rifate il compito della run X. Poi ditemi se il gate diventa rosso. Noi non l'abbiamo eseguito.
 
-## Slide 25 · Three levels of "spec driven", and a debate (2 minuti)
+## Slide 28 · Three levels of "spec driven", and a debate (2 minuti)
 
 La stessa etichetta copre tre cose diverse. La classificazione è di Böckeler.
 
 Spec first: si scrive prima una specifica ben pensata, e la si usa per il compito. Dopo si può buttare.
 
 Spec anchored: la specifica resta dopo il compito, per l'evoluzione e la manutenzione.
+
+Un esempio lo avete appena visto: l'AI Unified Process. Gli autori dicono che è spec anchored, e non spec first. I casi d'uso restano nel repository per tutta la vita del sistema.
 
 Spec as source: la persona modifica solo la specifica e non tocca mai il codice. Il codice è un prodotto generato. Chi conosce il Model Driven Development riconosce la promessa, e anche i suoi problemi.
 
@@ -340,7 +384,7 @@ La difesa: Marc Brooker, di AWS, dice che non è waterfall, perché ciò su cui 
 
 Le due parti sono d'accordo su un punto: il costo è il testo che una persona deve leggere.
 
-## Slide 26 · A different way: the agent asks, you decide (2 minuti)
+## Slide 29 · A different way: the agent asks, you decide (2 minuti)
 
 C'è un'altra strada. Matt Pocock pubblica il suo modo di lavorare come un insieme di piccole skill. Quattro passi.
 
@@ -354,7 +398,7 @@ Quarto, `implement`: un ticket per ogni contesto nuovo. Usa TDD e poi una code r
 
 La citazione di Pocock dice perché ha scelto skill piccole. Secondo lui gli strumenti che possiedono il processo vi tolgono il controllo, e rendono difficile correggere i difetti del processo. È la sua tesi, e la trattiamo come tale.
 
-## Slide 27 · Grilling (2 minuti)
+## Slide 30 · Grilling (2 minuti)
 
 Guardiamo il primo passo, che è quello originale. Il testo della skill dice: intervista l'utente senza sosta finché arrivate a una comprensione comune. Disegna un albero di decisioni: ogni decisione apre le decisioni che ne dipendono.
 
@@ -364,7 +408,7 @@ Perché funziona? Tornate alla lezione 1: il modello riempie ogni vuoto con una 
 
 La nota dà il nome giusto alla cosa. Questa è elicitazione dei requisiti. L'agente è l'analista. Voi siete lo stakeholder. Avete fatto questo esercizio con un proponente: ora siete dall'altra parte del tavolo.
 
-## Slide 28 · Two ways, compared (2 minuti)
+## Slide 31 · Two ways, compared (2 minuti)
 
 Mettiamo le due strade a confronto, in modo equo.
 
@@ -378,7 +422,7 @@ Il rischio principale, ed è la riga da ricordare. Da una parte: approvate testo
 
 E la nota, per onestà. Tutte e due le strade scrivono una specifica. Noi abbiamo misurato solo la colonna di destra. La colonna di sinistra viene dalle fonti.
 
-## Slide 29 · Demo 2: from a need to a pull request (2 minuti)
+## Slide 32 · Demo 2: from a need to a pull request (2 minuti)
 
 Passiamo alla demo. Partiamo da un bisogno, in una frase: un socio vuole prenotare un libro che è in prestito, per averlo quando torna.
 
@@ -388,7 +432,7 @@ Il codice è la biblioteca della demo 1, nello stato della run 3: guide, sensori
 
 Cinque passi. Il grilling: il primo giro lo facciamo dal vivo, e rispondo io. Gli altri due sono registrati. Poi la specifica, come issue su GitHub. Poi i ticket: quattro issue con i loro blocchi. Poi il workflow, registrato, perché dura diversi minuti: un agente nuovo per ogni ticket, la review a strati, il gate. Infine la pull request, che una persona rivede.
 
-## Slide 30 · One question of the grilling (10 minuti, con il grilling dal vivo)
+## Slide 33 · One question of the grilling (10 minuti, con il grilling dal vivo)
 
 *[Terminale: `scripts/demo2.sh`. L'agente legge il codice e il glossario, poi fa le prime domande. Rispondi ad alta voce e spiega ogni risposta. Fermati dopo il primo giro.]*
 
@@ -404,7 +448,7 @@ Confrontate con "Add late fees" della lezione 1. Lì il modello sceglieva da sol
 
 E la nota: nel terzo giro l'agente ha fatto una domanda che non avevamo preparato. Il giorno del ritorno conta nei tre giorni di apertura in cui il libro resta riservato? È una buona domanda. Un analista esperto l'avrebbe fatta.
 
-## Slide 31 · What to watch (10 minuti, con il resto della demo)
+## Slide 34 · What to watch (10 minuti, con il resto della demo)
 
 Vi do le domande da tenere davanti mentre guardiamo il resto.
 
@@ -426,7 +470,7 @@ Nella pull request. Quanto deve leggere la persona? Quali rilievi restano aperti
 
 Prima dei numeri: quante domande secondo voi, prima della prima riga di codice?
 
-## Slide 32 · What we measured in the rehearsal (3 minuti)
+## Slide 35 · What we measured in the rehearsal (3 minuti)
 
 I numeri della prova. È una sola esecuzione: un campione di uno.
 
@@ -444,7 +488,7 @@ Pull request: aperta, non unita. 505 righe di codice e 784 di test.
 
 Due precisazioni che trovate in basso. Nella prova le risposte venivano da un copione che avevo approvato prima. Nel terzo giro il copione accettava le risposte consigliate. E il workflow di quella prova non aveva la review a strati: un agente implementava il ticket e chiamava da solo la code review, poi un secondo agente eseguiva il gate. Questi numeri sono di quella versione.
 
-## Slide 33 · What the demo shows (3 minuti)
+## Slide 36 · What the demo shows (3 minuti)
 
 Quattro lezioni.
 
@@ -458,7 +502,7 @@ L'ultimo gate è una persona. La pull request aspetta. Il servizio legacy è cam
 
 E c'è una riga in basso che voglio leggere, perché è un esempio del metodo. Una review ha trovato che la prima versione dello script apriva una pull request anche dopo un gate rosso. L'abbiamo corretta. Poi abbiamo aggiunto la review a strati. Lo script di oggi non è ancora passato da una prova. Ve lo dico perché anche lo harness ha i suoi difetti, e si trovano leggendo.
 
-## Slide 34 · The evidence: speed (3 minuti)
+## Slide 37 · The evidence: speed (3 minuti)
 
 Finora vi ho mostrato due demo. Due demo non sono una prova. Che cosa dicono gli studi?
 
@@ -470,7 +514,7 @@ METR ha ripetuto lo studio nel 2026 con agenti più recenti. I dati grezzi dicon
 
 Che cosa concludere? Il guadagno dipende dal compito, dal codice e dall'anno. E c'è un fatto che non dipende dall'anno: gli sviluppatori non sono riusciti a sentire la differenza.
 
-## Slide 35 · The evidence: delivery and quality (3 minuti)
+## Slide 38 · The evidence: delivery and quality (3 minuti)
 
 Velocità di scrittura non vuol dire consegna. Guardiamo più a valle.
 
@@ -484,7 +528,7 @@ E la sicurezza. Perry e colleghi: SQL injection nel 36% dei casi con l'AI, nel 7
 
 In sintesi: due studi vedono prima più produzione e poi più complessità. Uno non trova un costo.
 
-## Slide 36 · The evidence: learning (3 minuti)
+## Slide 39 · The evidence: learning (3 minuti)
 
 Questo studio riguarda voi più degli altri. Shen e Tamkin, di Anthropic, 2026. Un esperimento.
 
@@ -498,7 +542,7 @@ C'è una seconda analisi, più interessante. Contava come usavano l'assistente. 
 
 Con due cautele. Gli autori dicono che questa seconda analisi non mostra un legame causale. Il campione è piccolo, e il quiz veniva subito dopo il compito. E lo studio usava un assistente in chat, non un agente.
 
-## Slide 37 · How to read this evidence (2 minuti)
+## Slide 40 · How to read this evidence (2 minuti)
 
 Come si legge tutto questo? Prima i limiti.
 
@@ -514,7 +558,7 @@ Dove gli studi hanno misurato un costo, è arrivato dopo la velocità.
 
 E la frase di DORA, che tiene insieme le due lezioni: il ruolo principale dell'AI è quello di un amplificatore. Ingrandisce i punti di forza delle organizzazioni che lavorano bene e le disfunzioni di quelle in difficoltà.
 
-## Slide 38 · What stays with the person (2 minuti)
+## Slide 41 · What stays with the person (2 minuti)
 
 Abbiamo tolto la persona da molti passi. Che cosa le resta? Cinque cose.
 
@@ -532,7 +576,7 @@ Osmani elenca quello che è vostro: decidere se è il modo giusto di affrontare 
 
 Il riquadro è la mia tesi. La persona è il cancello esterno della cipolla. Non è un limite degli strumenti di oggi. È la definizione di responsabilità.
 
-## Slide 39 · While you are still learning (2 minuti)
+## Slide 42 · While you are still learning (2 minuti)
 
 Voi siete in una posizione particolare: state ancora imparando. Quindi qualche consiglio pratico. Sono consigli nostri, e seguono dagli studi e dalle due demo.
 
@@ -542,7 +586,7 @@ Che cosa non fare. Non delegate un compito che non sapreste fare voi: non potete
 
 E per il vostro progetto. Decidete voi come usare un agente. Dite che cosa avete fatto e che cosa avete controllato. Anche questo è ingegneria.
 
-## Slide 40 · Statement (1 minuto)
+## Slide 43 · Statement (1 minuto)
 
 *[Leggi la frase. Pausa.]*
 
@@ -550,7 +594,7 @@ Un agente amplifica l'ingegneria che avete già.
 
 Se avete requisiti chiari, test, un'architettura e un glossario, l'agente lavora dentro a tutto questo e vi rende più forti. Se non li avete, amplifica la loro assenza. Lo avete visto con quattro repository e lo stesso modello.
 
-## Slide 41 · Two lectures, one map (2 minuti)
+## Slide 44 · Two lectures, one map (2 minuti)
 
 Chiudo con la mappa completa. Per ogni anello: a quale difetto risponde, e con che cosa lo costruite.
 
@@ -562,6 +606,6 @@ E l'ultima frase: ogni anello esterno vale quanto gli anelli che contiene. Voi d
 
 *[Domande.]*
 
-## Slide da 42 a 44 · Sources (2 minuti)
+## Slide da 45 a 47 · Sources (2 minuti)
 
 Le fonti sono divise in tre gruppi: loop e factory, ciclo di vita, prove empiriche. Se ne leggete tre, leggete Osmani sulle factory, Böckeler sullo spec driven development e lo studio di Shen e Tamkin. Il repository del corso contiene tutto quello che avete visto: le slide, il progetto, gli script delle due demo, le issue e la pull request.

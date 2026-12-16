@@ -619,7 +619,7 @@ The outer ring is not a tool. It is a **process**, with a **person** at its gate
 
 <div class="note">
 
-One proposal: **AI-DLC** (AWS, 2025). The AI proposes and the team decides, in three phases: inception, construction, operations. Is it the same thing as a factory? No. The factory is the **machine**. The lifecycle is the **process** that says what the machine builds and who accepts it.
+Is it the same thing as a factory? No. The factory is the **machine**. The lifecycle is the **process** that says what the machine builds and who accepts it.
 
 </div>
 
@@ -631,7 +631,74 @@ One proposal: **AI-DLC** (AWS, 2025). The AI proposes and the team decides, in t
 </div>
 </div>
 
-<p class="src">Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS, 31 July 2025. The summary of the phases is ours.</p>
+---
+
+<!-- _class: small -->
+
+# One proposal: AI-DLC
+
+AWS, 2025. One pattern, for each activity: the AI makes a **plan**, asks **questions**, and builds only after a person **validates**.
+
+| Phase | The AI proposes | The team decides |
+|---|---|---|
+| **Inception** | Requirements, stories and units of work, from the business intent | The full team answers the questions and validates the proposals: "mob elaboration" |
+| **Construction** | Logical architecture, domain model, code and tests | The team makes the technical and architecture decisions, in real time: "mob construction" |
+| **Operations** | Infrastructure as code and deployments | The team oversees |
+
+<div class="cols">
+<div>
+
+- **Context that stays.** The AI saves plans, requirements and design artifacts in the repository: the context ring of lecture 1.
+- **Bolts**, not sprints: hours or days, not weeks.
+
+</div>
+<div>
+
+<div class="note">
+
+How to read this: it is the method of a vendor, and the post gives no measurement. Keep the **shape**: the AI proposes and a person decides, in each phase.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS, 31 July 2025. The table is our summary.</p>
+
+---
+
+<!-- _class: small -->
+
+# The lifecycle on our map
+
+The loop and the factory are the middle of the lifecycle. The lifecycle adds a **before** and an **after**.
+
+| | Phase | In these lectures | The person at the gate |
+|---|---|---|---|
+| **Before** | Inception | Requirements elicitation: specification, grilling, tickets. The next section | Decides **what** to build |
+| **During** | Construction | Loop, factory, merge gate | Approves the change, when the risk is not low |
+| **After** | Operations | Deploy, then loop 2: logs, metrics and alerts go back to the queue | Accepts the result: does it answer the need? |
+
+<div class="cols">
+<div>
+
+**Verification**: do we build the product right? Sensors can decide: tests, rules, the gate.
+
+**Validation**: do we build the right product? Only a person who knows the need can decide.
+
+</div>
+<div>
+
+<div class="note">
+
+The "after" is the youngest part. Finch says that loop 2 is "very much in its early stages". The AI-DLC post has one sentence on operations. Demo 2 stops at the pull request.
+
+</div>
+
+</div>
+</div>
+
+<p class="src">Our mapping. Phases: Raja SP, AWS, 2025. Loop 2: Finch 2026. Verification and validation: Boehm, 1984.</p>
 
 ---
 
@@ -703,6 +770,51 @@ queue of that book
 
 <!-- _class: small -->
 
+# Spec driven with use cases: the AI Unified Process
+
+The **Unified Process**, with an agent: the **use cases** are the specification, and the four phases stay.
+
+<div class="cols">
+<div>
+
+### The use case diagram
+
+![UML use case diagram of the library. The actor Member is connected to three use cases in the system Library: UC-001 Borrow a book, UC-002 Return a book, UC-003 Reserve a book. The use case UC-004 Pay the late fee extends the use case Return a book. h:250](assets/use-cases.svg)
+
+<p class="cap"><code>docs/use_cases.puml</code>, in PlantUML. Near it: the vision, and the entity model as an ER diagram.</p>
+
+Each test names its use case:<br>`@UseCase(id = "UC-002")`.
+
+</div>
+<div>
+
+### One use case, one Markdown file
+
+```text
+UC-002 Return a book          Status: Draft
+Primary actor: Member
+Precondition: the member has a loan
+Main success scenario
+  1. The member returns the book
+  2. The system closes the loan
+  3. The system computes the late fee
+Alternative flow
+  3a. The fee is not 0.00 EUR: go to UC-004
+Business rules
+  BR-001 A Sunday is never a late day
+```
+
+<p class="cap"><code>docs/use_cases/UC-002-return-a-book.md</code></p>
+
+</div>
+</div>
+
+<p class="src">Simon Martinelli, unifiedprocess.ai/methodology.html and /tutorial.html. The diagram and the use case are our example, with the sections that the tutorial lists: we did not run AIUP.</p>
+
+---
+
+<!-- _class: small -->
+
 # A spec that runs: Gherkin
 
 <div class="cols">
@@ -761,7 +873,7 @@ If the agent writes the scenario and the code, the same error is in the two. **T
 | Level | Böckeler's definition | After the task |
 |---|---|---|
 | **Spec first** | "A well thought-out spec is written first, and then used in the AI-assisted development workflow for the task at hand." | The spec can go |
-| **Spec anchored** | "The spec is kept even after the task is complete, to continue using it for evolution and maintenance" | The spec stays, with the code |
+| **Spec anchored** | "The spec is kept even after the task is complete, to continue using it for evolution and maintenance" | The spec stays. Example: **AI Unified Process** |
 | **Spec as source** | "only the spec is edited by the human, the human never touches the code." | The code is generated output, as in Model Driven Development |
 
 **Critique.** François Zaninotto: "a step in the wrong direction". One example with Spec Kit gave 8 files and about 1,300 lines of text. Böckeler: "I'd rather review code than all these markdown files."
@@ -769,7 +881,7 @@ If the agent writes the scenario and the code, the same error is in the two. **T
 
 The two sides agree on one point: the cost is the **text that a person must read**.
 
-<p class="src">Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", 2025. Brooker, "Spec Driven Development isn't Waterfall", 2026.</p>
+<p class="src">Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", 2025. Brooker, "Spec Driven Development isn't Waterfall", 2026. AI Unified Process: unifiedprocess.ai.</p>
 
 ---
 
@@ -1276,9 +1388,11 @@ Each outer ring is only as good as the rings inside it. You decide what to build
 
 - Raja SP, "AI-Driven Development Life Cycle: Reimagining Software Engineering", AWS DevOps Blog, 31 July 2025. https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/
 - AWS Labs, AI-DLC workflows. https://github.com/awslabs/aidlc-workflows
+- Barry Boehm, "Verifying and Validating Software Requirements and Design Specifications", IEEE Software 1(1), 1984. https://doi.org/10.1109/MS.1984.233702
 - GitHub, Spec Kit, README and `spec-driven.md`. https://github.com/github/spec-kit
 - Den Delimarsky, "Spec-driven development with AI: Get started with a new open source toolkit", GitHub Blog, 2 September 2025. https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/
 - Nikhil Swaminathan and Deepak Singh, "Introducing Kiro", 14 July 2025. https://kiro.dev/blog/introducing-kiro/ . Specs: https://kiro.dev/docs/specs/feature-specs/
+- Simon Martinelli, AI Unified Process (AIUP). https://unifiedprocess.ai/methodology.html . Tutorial: https://unifiedprocess.ai/tutorial.html
 - Birgitta Böckeler, "Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl", martinfowler.com, 15 October 2025. https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html
 - François Zaninotto, "Spec-Driven Development: The Waterfall Strikes Back", Marmelab, 12 November 2025. https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html
 - Marc Brooker, "Spec Driven Development isn't Waterfall", 2026. https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec

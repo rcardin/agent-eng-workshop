@@ -1,0 +1,25 @@
+@startuml use-cases
+!include unipd.iuml
+skinparam defaultFontSize 20
+skinparam actor {
+  BackgroundColor #F4F4F4
+  BorderColor #9B0014
+}
+skinparam usecase {
+  BackgroundColor #F4F4F4
+  BorderColor #9B0014
+  FontColor #1D1D1D
+}
+left to right direction
+actor Member
+rectangle Library #FFFFFF {
+  usecase "UC-001\nBorrow a book" as UC1
+  usecase "UC-002\nReturn a book" as UC2
+  usecase "UC-003\nReserve a book" as UC3
+  usecase "UC-004\nPay the late fee" as UC4
+}
+Member -- UC1
+Member -- UC2
+Member -- UC3
+UC2 <.. UC4 : <<extend>>
+@enduml
