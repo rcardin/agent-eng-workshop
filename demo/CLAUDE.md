@@ -54,3 +54,9 @@ legacy code only where it must connect to it.
   `src/test/resources/frozen-violations`. Do not edit that folder. A new violation fails.
 - `mvn -q -Pgate spotless:apply` fixes the format.
 - The Git `pre-commit` hook runs the same gate. Do not use `--no-verify`.
+
+## Agent skills
+
+- Issue tracker: GitHub issues of this repository, with the `gh` CLI. Read @docs/agents/issue-tracker.md.
+- Triage label: `ready-for-agent` means that a ticket is fully specified and an agent can take it.
+- Domain glossary: `docs/domain.md`. There are no ADRs.

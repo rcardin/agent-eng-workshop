@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.workshop.library.adapter.out.memory.InMemoryLoanRepository;
+import dev.workshop.library.adapter.out.memory.InMemoryReservationRepository;
 import dev.workshop.library.adapter.out.memory.MemberDirectory;
 import dev.workshop.library.domain.BookAlreadyOnLoanException;
 import dev.workshop.library.domain.BookId;
 import dev.workshop.library.domain.Loan;
 import dev.workshop.library.domain.LoanNotFoundException;
 import dev.workshop.library.domain.MemberId;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +34,13 @@ class LoanServiceTest {
           super.save(loan);
         }
       };
-  private final LoanService service = new LoanService(loans);
+  private final LoanService service =
+      new LoanService(
+          loans,
+          new ReservationService(
+              new InMemoryReservationRepository(),
+              loans,
+              Clock.fixed(Instant.parse("2030-03-04T00:00:00Z"), ZoneOffset.UTC)));
 
   @BeforeEach
   void setUp() {

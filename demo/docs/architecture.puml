@@ -13,13 +13,20 @@ package "application" {
     interface BorrowBookUseCase
     interface ReturnBookUseCase
     interface FindLoanUseCase
+    interface ReserveBookUseCase
+    interface ListReservationsUseCase
+    interface CancelReservationUseCase
+    class ReservationListing <<record>>
   }
   package "service" {
     class LoanService <<legacy>>
     class Today <<legacy>>
+    class ReservationService
   }
   package "port.out" {
     interface LoanRepository
+    interface ReservationRepository
+    interface ReservationHolds
   }
 }
 
@@ -28,11 +35,21 @@ package "domain" {
   class BookId <<record>>
   class MemberId <<record>>
   class LibraryException
+  class Reservation <<record>>
+  class ReservationQueue <<record>>
+  class BookAvailableException
+  class OwnLoanReservationException
+  class DuplicateReservationException
+  class ReservationLimitException
+  class BookReservedException
+  class NoReservationException
+  class OpeningDays
 }
 
 package "adapter.out.memory" {
   class InMemoryLoanRepository
   class MemberDirectory <<legacy>>
+  class InMemoryReservationRepository
 }
 
 class Main <<composition root>>
@@ -46,11 +63,36 @@ LoanService ..|> FindLoanUseCase
 LoanService ..> LoanRepository
 LoanService ..> Loan
 InMemoryLoanRepository ..|> LoanRepository
+LibraryCli ..> ReserveBookUseCase
+LibraryCli ..> ListReservationsUseCase
+LibraryCli ..> CancelReservationUseCase
+ReservationService ..|> ReserveBookUseCase
+ReservationService ..|> ListReservationsUseCase
+ReservationService ..|> CancelReservationUseCase
+ReservationService ..> ReservationRepository
+ReservationService ..> LoanRepository : reads open loans
+ReservationService ..> ReservationQueue
+ReservationService ..|> ReservationHolds
+LoanService ..> ReservationHolds : before a borrow, after a return
+ListReservationsUseCase ..> ReservationListing
+ReservationQueue ..> OpeningDays : last day of a hold
+InMemoryReservationRepository ..|> ReservationRepository
+ReservationQueue *-- "0..*" Reservation
+Reservation *-- BookId
+Reservation *-- MemberId
+BookAvailableException --|> LibraryException
+OwnLoanReservationException --|> LibraryException
+DuplicateReservationException --|> LibraryException
+ReservationLimitException --|> LibraryException
+BookReservedException --|> LibraryException
+NoReservationException --|> LibraryException
 Loan *-- BookId
 Loan *-- MemberId
 Main ..> LibraryCli : wires
 Main ..> LoanService : wires
 Main ..> InMemoryLoanRepository : wires
+Main ..> ReservationService : wires
+Main ..> InMemoryReservationRepository : wires
 
 LibraryCli .[#red].> Today : legacy, forbidden in new code
 LoanService .[#red].> Today : legacy, forbidden in new code
